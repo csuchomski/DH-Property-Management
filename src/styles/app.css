@@ -438,3 +438,38 @@ a.hu-row:hover{background:#FBF8F1}
 .leasing-log li{display:grid;grid-template-columns:110px 80px minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid #EDE9E0;font-size:.9rem;align-items:baseline}
 @media(max-width:520px){.leasing-log li{grid-template-columns:90px minmax(0,1fr) auto}.leasing-log li > .muted:nth-of-type(2){grid-column:1/-1;order:5}}
 .split > .card{min-width:0}
+
+/* Leases and documents */
+.list-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.list-tools select,.list-tools input,.inline-add select,.new-tenant-form input,.lease-tenants-pick input{font:inherit;font-size:.9rem;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;min-width:0}
+.list-tools input{flex:1;min-width:160px}
+.inline-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline-add select{flex:1;min-width:180px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#EEF2F6;border-radius:999px;padding:4px 6px 4px 12px;font-size:.9rem}
+.lease-tenants-pick{display:grid;gap:10px}
+.lease-tenants-pick .chip{justify-self:start}
+.lease-tenants-pick .row.new-tenant{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr)) auto;align-items:center}
+.new-tenant-form{display:grid;gap:8px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.new-tenant-form .btn-row{grid-column:1/-1;margin:0}
+.lease-people li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #EDE9E0;flex-wrap:wrap}
+.lease-people li > div{min-width:0;overflow-wrap:anywhere}
+.lease-upload{border:1px dashed var(--line);border-radius:var(--r-md);padding:12px 14px;margin-bottom:14px;background:#FBFAF7}
+.doc-tabs{margin-bottom:10px;flex-wrap:wrap;border-radius:var(--r-md)}
+.doc-preview{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:#fff}
+.doc-preview-bar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:#FBFAF7;font-size:.9rem}
+.doc-preview-bar > div:first-child{min-width:0;overflow-wrap:anywhere}
+.doc-frame{display:block;width:100%;border:0;background:#525659}
+.doc-preview-img{overflow:auto;background:#F3F1EC;text-align:center}
+.doc-preview-img img{max-width:100%;height:auto;display:inline-block}
+.doc-preview-empty{padding:40px 16px;text-align:center;display:grid;gap:10px;justify-items:center}
+.doc-group{margin-top:10px}
+.doc-group h3{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#6C7C8D;margin:12px 0 4px;font-family:inherit}
+.doc-group:first-of-type h3{margin-top:0}
+.doc-open{text-align:left;color:var(--ink);font-weight:600}
+.doc-open:hover{color:var(--pine);text-decoration:underline}
+.card h2 .count{font-size:.85rem;font-family:inherit;font-weight:500}
+button.photo{border:none;padding:0;cursor:pointer;font:inherit}
+.doc-dialog{position:fixed;inset:0;z-index:100;background:rgba(16,27,43,.72);display:grid;place-items:center;padding:16px}
+.doc-dialog-in{width:min(1100px,100%);max-height:100%;display:grid;gap:8px;position:relative}
+.doc-close{justify-self:end;background:#fff}
+@media(max-width:600px){.doc-dialog{padding:6px}}

@@ -235,3 +235,16 @@ first-response time and on-time share for maintenance and leads over 30 and 90 d
   **Leasing** on their Overview and in the Monday summary. Owners on "Only what needs me" get the same lines as a
   short Monday email. After three weeks with no application the line says a price or marketing recommendation is
   coming.
+
+## Leases and documents
+
+- **Leases** lists every lease (current, ended or all; filter by owner; search; sort), each joining a unit and its
+  tenants, with whether a signed lease is on file. **New lease** picks the unit, existing or new tenants and the
+  terms in one form, then opens the lease's page.
+- Each lease has a page (`/portal/leases/<id>`): terms (editable), the signed lease and addenda shown in the page,
+  tenants on the lease (add existing or new, remove), the unit, property and owner, move-out, every document on the
+  lease (upload, view, delete) and payments recorded against it.
+- Property, unit and lease pages list all their documents, grouped (leases and addenda, move-in/out, renters
+  insurance, maintenance photos, other); any file opens in a viewer in the page. PDFs and photos display; Word
+  files download. Files are fetched with the signed-in user's access and shown from a local blob (CSP allows
+  `blob:` frames).

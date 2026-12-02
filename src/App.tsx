@@ -41,7 +41,8 @@ const SampleReports = lazy(() => import("./pages/site/SampleReports"));
 const staff = () => import("./pages/portal/staff/StaffRecords");
 const StaffAccounts = lazy(() => staff().then((m) => ({ default: m.StaffAccounts })));
 const StaffLeads = lazy(() => staff().then((m) => ({ default: m.StaffLeads })));
-const StaffLeases = lazy(() => staff().then((m) => ({ default: m.StaffLeases })));
+const StaffLeases = lazy(() => import("./pages/portal/staff/StaffLeases"));
+const StaffLease = lazy(() => import("./pages/portal/staff/StaffLease"));
 const StaffOwners = lazy(() => staff().then((m) => ({ default: m.StaffOwners })));
 const StaffProperties = lazy(() => staff().then((m) => ({ default: m.StaffProperties })));
 const StaffTenants = lazy(() => staff().then((m) => ({ default: m.StaffTenants })));
@@ -89,6 +90,7 @@ export default function App() {
           <Route path="alerts" element={<ByRole owner={<OwnerAlertsPage />} staff={<StaffAlerts />} />} />
           <Route path="vendors" element={<ByRole owner={<OwnerVendors />} staff={<StaffVendors />} />} />
           <Route path="leases" element={<ByRole staff={<StaffLeases />} />} />
+          <Route path="leases/:id" element={<ByRole staff={<StaffLease />} />} />
           <Route path="units" element={<ByRole staff={<StaffUnits />} />} />
           <Route path="units/:id" element={<ByRole staff={<StaffUnit />} />} />
           <Route path="properties" element={<ByRole staff={<StaffProperties />} />} />

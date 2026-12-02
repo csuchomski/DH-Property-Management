@@ -5,7 +5,8 @@ import { FormMessage } from "../../../components/Forms";
 import MapEmbed from "../../../components/MapEmbed";
 import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
-import { KIND_LABEL, downloadUrl, signedLinks, type DocumentRow } from "../../../lib/documents";
+import { signedLinks, type DocumentRow } from "../../../lib/documents";
+import { DocumentsPanel } from "../../../components/DocViewer";
 import { acct, fullDate, money, shortDate } from "../../../lib/format";
 import { SITE } from "../../../lib/site";
 import { supabase } from "../../../lib/supabase";
@@ -351,6 +352,12 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
         </div>
       </div>
 
+      <DocumentsPanel
+        docs={d.docs}
+        empty="No documents for this unit yet. Add lease paperwork from the lease's page."
+        context={(doc) => (doc.lease_id ? <a href={withBase(`/portal/leases/${doc.lease_id}`)}>lease</a> : null)}
+      />
+
       <div className="detail-grid">
         <div className="card">
           <h2>Tenants</h2>
@@ -372,6 +379,9 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
                 {fullDate(lease.start_date)} – {lease.end_date ? fullDate(lease.end_date) : "month to month"} · rent {money(lease.rent)} · deposit{" "}
                 {money(lease.deposit)} · <LeaseTag status={lease.status} />
               </p>
+              <p style={{ marginTop: 6 }}>
+                <a href={withBase(`/portal/leases/${lease.id}`)}>Open the lease →</a>
+              </p>
             </>
           )}
           {leases.length > (lease ? 1 : 0) && (
@@ -380,7 +390,7 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
               <ul className="plain-list">
                 {leases.map((l) => (
                   <li key={l.id}>
-                    {fullDate(l.start_date)} – {l.end_date ? fullDate(l.end_date) : "m-t-m"} · {money(l.rent)} ·{" "}
+                    <a href={withBase(`/portal/leases/${l.id}`)}>{fullDate(l.start_date)} – {l.end_date ? fullDate(l.end_date) : "m-t-m"}</a> · {money(l.rent)} ·{" "}
                     {l.lease_tenants.map((x) => x.tenants?.full_name).filter(Boolean).join(", ") || "—"} · {l.status === "ended" ? "ended" : "current"}
                   </li>
                 ))}
@@ -592,25 +602,6 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
         )}
       </div>
 
-      <div className="card">
-        <h2>Documents</h2>
-        {d.docs.length === 0 && <p className="muted">No documents for this unit.</p>}
-        <ul className="doc-list">
-          {d.docs.map((doc) => {
-            const signed = d.links.get(doc.storage_path);
-            return (
-              <li key={doc.id}>
-                {signed ? (
-                  <a href={downloadUrl(signed, doc)} target="_blank" rel="noopener noreferrer">{doc.title}</a>
-                ) : (
-                  <span>{doc.title}</span>
-                )}
-                <span className="muted"> · {KIND_LABEL[doc.kind] ?? doc.kind} · {shortDate(doc.created_at.slice(0, 10))}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
     </>
   );
 }

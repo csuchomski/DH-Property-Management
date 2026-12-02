@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { PhotoStrip } from "../../../components/Documents";
 import ResourceTable, { type Column, type Option } from "../../../components/ResourceTable";
-import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../components/Status";
+import { Loading, PriorityTag, WorkOrderTag } from "../../../components/Status";
 import { fullDate, money, nextMonth, pct, shortDate, todayISO } from "../../../lib/format";
 import type { DocumentRow } from "../../../lib/documents";
 import { supabase } from "../../../lib/supabase";
@@ -10,10 +10,8 @@ import { withBase } from "../../../lib/base";
 import {
   CATEGORY_LABEL,
   DISBURSEMENT_CATEGORIES,
-  LEASE_STATUS_LABEL,
   RECEIPT_CATEGORIES,
   WO_STATUS_LABEL,
-  type LeaseStatus,
   type Priority,
   type WorkOrderStatus,
 } from "../../../lib/types";
@@ -343,153 +341,6 @@ export function StaffTenants() {
   );
 }
 
-const LEASE_STATUS = opts(["active", "notice_given", "renewal_out", "ended"], LEASE_STATUS_LABEL);
-
-export function StaffLeases() {
-  return (
-    <WithRefs>
-      {(refs, reload) => (
-        <>
-          <Head title="Leases" sub="Create the lease, then attach one or more tenants to it below." />
-          <ResourceTable
-            table="leases"
-            title="Leases"
-            select="*, units(label, properties(address)), lease_tenants(tenants(full_name))"
-            order={[{ column: "start_date", ascending: false }]}
-            onSaved={reload}
-            columns={[
-              { key: "unit_id", label: "Unit", options: refs.units, required: true },
-              {
-                key: "tenants",
-                label: "Tenants",
-                form: false,
-                render: (r) =>
-                  (r.lease_tenants as { tenants: { full_name: string } | null }[])
-                    .map((x) => x.tenants?.full_name)
-                    .filter(Boolean)
-                    .join(", ") || <span className="muted">none attached</span>,
-              },
-              { key: "start_date", label: "Start", type: "date", required: true, render: (r) => fullDate(r.start_date as string) },
-              { key: "end_date", label: "End", type: "date", render: (r) => fullDate(r.end_date as string | null) },
-              { key: "rent", label: "Rent", type: "money", required: true },
-              { key: "deposit", label: "Deposit", type: "money", required: true, default: 0 },
-              { key: "late_fee", label: "Late fee", type: "money", required: true, default: 0, list: false },
-              { key: "grace_days", label: "Grace days", type: "number", step: "1", required: true, default: 5, list: false },
-              {
-                key: "status",
-                label: "Status",
-                options: LEASE_STATUS,
-                required: true,
-                default: "active",
-                render: (r) => <LeaseTag status={r.status as LeaseStatus} />,
-              },
-              { key: "notice_date", label: "Notice date", type: "date", list: false },
-            ]}
-          />
-          <LeaseTenants refs={refs} onChange={reload} />
-        </>
-      )}
-    </WithRefs>
-  );
-}
-
-function LeaseTenants({ refs, onChange }: { refs: Refs; onChange: () => void }) {
-  const [lease, setLease] = useState("");
-  const [tenant, setTenant] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const links = useQuery<{ lease_id: string; tenant_id: string }[]>(
-    async () => await supabase.from("lease_tenants").select("lease_id, tenant_id"),
-    [],
-  );
-  const leaseLabel = new Map(refs.leases.map((o) => [o.value, o.label]));
-  const tenantLabel = new Map(refs.tenants.map((o) => [o.value, o.label]));
-
-  async function add() {
-    setError(null);
-    const { error } = await supabase.from("lease_tenants").insert({ lease_id: lease, tenant_id: tenant });
-    if (error) setError(error.message);
-    else {
-      links.reload();
-      onChange();
-    }
-  }
-  async function remove(l: { lease_id: string; tenant_id: string }) {
-    const { error } = await supabase.from("lease_tenants").delete().eq("lease_id", l.lease_id).eq("tenant_id", l.tenant_id);
-    if (error) setError(error.message);
-    else {
-      links.reload();
-      onChange();
-    }
-  }
-
-  return (
-    <div className="card">
-      <h2>Tenants on each lease</h2>
-      <div className="form">
-        <div className="row">
-          <label className="field">
-            <span>Lease</span>
-            <select value={lease} onChange={(e) => setLease(e.target.value)}>
-              <option value="">Choose…</option>
-              {refs.leases.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span>Tenant</span>
-            <select value={tenant} onChange={(e) => setTenant(e.target.value)}>
-              <option value="">Choose…</option>
-              {refs.tenants.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {error && <p className="form-msg err">{error}</p>}
-        <div>
-          <button className="btn btn-primary btn-xs" disabled={!lease || !tenant} onClick={() => void add()}>
-            Attach tenant to lease
-          </button>
-        </div>
-      </div>
-      <Loading error={links.error} />
-      {!!links.data?.length && (
-        <div className="tbl-wrap" style={{ marginTop: 14 }}>
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Lease</th>
-                <th>Tenant</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {links.data
-                .map((l) => ({ ...l, ll: leaseLabel.get(l.lease_id) ?? "", tl: tenantLabel.get(l.tenant_id) ?? "" }))
-                .sort((a, b) => a.ll.localeCompare(b.ll, undefined, { numeric: true }))
-                .map((l) => (
-                  <tr key={l.lease_id + l.tenant_id}>
-                    <td>{l.ll.split(" · ")[0]}</td>
-                    <td>{l.tl}</td>
-                    <td className="actions">
-                      <button className="link-btn" style={{ color: "var(--clay)" }} onClick={() => void remove(l)}>
-                        Remove
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
 
 const CATEGORY_OPTIONS: Option[] = [
   ...RECEIPT_CATEGORIES.map((c) => ({ value: c, label: `Receipt · ${CATEGORY_LABEL[c]}` })),

@@ -5,7 +5,8 @@ import MapEmbed from "../../../components/MapEmbed";
 import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
 import { KIND_LABEL, downloadUrl, signedLinks, type DocumentRow } from "../../../lib/documents";
-import { acct, fullDate, money, pct, shortDate, todayISO } from "../../../lib/format";
+import { DocumentsPanel } from "../../../components/DocViewer";
+import { acct, fullDate, money, pct, shortDate } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
 import { CATEGORY_LABEL, isExpense, isIncome, type Lease, type Owner, type Property, type Unit, type WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
@@ -130,7 +131,6 @@ export default function StaffProperty() {
     .flatMap((u) => u.leases.map((l) => ({ ...l, unit: u })))
     .sort((a, b) => Number(a.status === "ended") - Number(b.status === "ended") || b.start_date.localeCompare(a.start_date));
   const leaseDocs = (leaseId: string) => d.docs.filter((x) => x.lease_id === leaseId);
-  const otherDocs = d.docs.filter((x) => !x.lease_id);
   const docLink = (doc: DocumentRow, text: string) => {
     const signed = d.links.get(doc.storage_path);
     return signed ? (
@@ -334,6 +334,13 @@ export default function StaffProperty() {
         )}
       </div>
 
+      <DocumentsPanel
+        docs={d.docs}
+        empty="No documents for this property yet. Add lease paperwork from a lease's page."
+        context={(doc) => (doc.unit_id && units.length > 1 ? unitLabel.get(doc.unit_id) ?? "unit" : null)}
+        action={<a href={withBase("/portal/leases")}>Leases →</a>}
+      />
+
       <div className="card">
         <div className="card-head">
           <h2>Leases</h2>
@@ -367,7 +374,9 @@ export default function StaffProperty() {
                       </td>
                       <td data-label="Term">
                         <div className="cell">
-                          {fullDate(l.start_date)} – {l.end_date ? fullDate(l.end_date) : "month to month"}
+                          <a href={withBase(`/portal/leases/${l.id}`)}>
+                            {fullDate(l.start_date)} – {l.end_date ? fullDate(l.end_date) : "month to month"}
+                          </a>
                           {l.notice_date && <span className="cell-sub">Notice given {fullDate(l.notice_date)}</span>}
                         </div>
                       </td>
@@ -489,29 +498,6 @@ export default function StaffProperty() {
         {d.txns.length > 20 && <p className="muted" style={{ fontSize: ".85rem", marginTop: 8 }}>Showing the latest 20 of {d.txns.length}.</p>}
       </div>
 
-      <div className="card">
-        <div className="card-head">
-          <h2>Other documents</h2>
-          <a href={withBase("/portal/documents")}>Upload on the Documents page →</a>
-        </div>
-        <p className="muted" style={{ fontSize: ".85rem", marginTop: -4 }}>Lease files are listed with each lease above.</p>
-        {otherDocs.length === 0 && <p className="muted">No other documents for this property.</p>}
-        <ul className="doc-list">
-          {otherDocs.map((doc) => {
-            return (
-              <li key={doc.id}>
-                {docLink(doc, doc.title)}
-                <span className="muted">
-                  {" "}
-                  · {KIND_LABEL[doc.kind] ?? doc.kind}
-                  {doc.unit_id ? ` · ${unitLabel.get(doc.unit_id) ?? "unit"}` : ""} · {shortDate(doc.created_at.slice(0, 10))}
-                  {doc.expires_on && doc.expires_on < todayISO() ? " · expired" : ""}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
     </>
   );
 }
