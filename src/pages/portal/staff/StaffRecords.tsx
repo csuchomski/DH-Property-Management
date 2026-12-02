@@ -87,11 +87,17 @@ export function StaffProperties() {
           <ResourceTable
             table="properties"
             title="Properties"
+            select="*, units(label, leases(status, start_date, lease_tenants(tenants(full_name))))"
             order={[{ column: "address" }]}
             onSaved={reload}
             columns={[
               { key: "owner_id", label: "Owner", options: refs.owners, required: true },
-              { key: "address", label: "Street address", required: true },
+              {
+                key: "address",
+                label: "Street address",
+                required: true,
+                render: (r) => <a href={withBase(`/portal/properties/${r.id}`)}>{String(r.address)}</a>,
+              },
               { key: "city", label: "City", required: true },
               {
                 key: "county",
@@ -103,6 +109,7 @@ export function StaffProperties() {
               { key: "state", label: "State", default: "WI", required: true, list: false },
               { key: "zip", label: "ZIP", list: false },
               { key: "kind", label: "Type", placeholder: "Duplex, four-plex, single family…" },
+              { key: "tenants", label: "Tenants", form: false, render: (r) => <PropertyTenants units={r.units as PUnit[]} /> },
               { key: "year_built", label: "Built", type: "number", step: "1" },
               { key: "notes", label: "Notes", type: "textarea", list: false },
             ]}
@@ -153,6 +160,65 @@ export function StaffUnits() {
   );
 }
 
+type PUnit = { label: string; leases: { status: string; start_date: string; lease_tenants: { tenants: { full_name: string } | null }[] }[] };
+
+// Who lives at a property now, unit by unit; vacant units say so.
+function PropertyTenants({ units }: { units: PUnit[] | null }) {
+  if (!units?.length) return <span className="muted">No units</span>;
+  const sorted = [...units].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+  return (
+    <>
+      {sorted.map((u, i) => {
+        const names = u.leases
+          .filter((l) => l.status !== "ended")
+          .flatMap((l) => l.lease_tenants.map((x) => x.tenants?.full_name))
+          .filter(Boolean)
+          .join(", ");
+        return (
+          <span className="cell-line" key={i}>
+            {units.length > 1 && <b>{u.label || "Unit"}: </b>}
+            {names || <span className="muted">Vacant</span>}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+type TLink = {
+  leases: {
+    status: string;
+    start_date: string;
+    end_date: string | null;
+    units: { label: string; properties: { address: string; city: string; owners: { name: string } | null } | null } | null;
+  } | null;
+};
+
+// A tenant's current lease(s); if none, their most recent one, marked former.
+function TenantPlace({ links, show }: { links: TLink[] | null; show: "place" | "owner" }) {
+  const leases = (links ?? []).map((x) => x.leases).filter((l): l is NonNullable<TLink["leases"]> => !!l);
+  if (!leases.length) return <span className="muted">No lease</span>;
+  const current = leases.filter((l) => l.status !== "ended");
+  const list = current.length ? current : [[...leases].sort((a, b) => b.start_date.localeCompare(a.start_date))[0]];
+  return (
+    <>
+      {list.map((l, i) => {
+        const p = l.units?.properties;
+        const text =
+          show === "owner"
+            ? p?.owners?.name ?? "—"
+            : `${p?.address ?? ""}${l.units?.label ? ` — ${l.units.label}` : ""}${p?.city ? `, ${p.city}` : ""}`;
+        return (
+          <span className="cell-line" key={i}>
+            {text}
+            {!current.length && <span className="muted"> (former)</span>}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 export function StaffTenants() {
   return (
     <>
@@ -160,11 +226,14 @@ export function StaffTenants() {
       <ResourceTable
         table="tenants"
         title="Tenants"
+        select="*, lease_tenants(leases(status, start_date, end_date, units(label, properties(address, city, owners(name)))))"
         order={[{ column: "full_name" }]}
         columns={[
           { key: "full_name", label: "Name", required: true },
           { key: "email", label: "Email" },
           { key: "phone", label: "Phone" },
+          { key: "where", label: "Property", form: false, render: (r) => <TenantPlace links={r.lease_tenants as TLink[]} show="place" /> },
+          { key: "owner", label: "Owner", form: false, render: (r) => <TenantPlace links={r.lease_tenants as TLink[]} show="owner" /> },
         ]}
       />
     </>
@@ -414,12 +483,16 @@ function payeeOptions(refs: Refs, v: Record<string, string>): Option[] {
 
 export function StaffTransactions() {
   const [month, setMonth] = useState(todayISO().slice(0, 7));
-  const [owner, setOwner] = useState("");
-  const [property, setProperty] = useState("");
+  // ?property= (e.g. from a property page) starts the filters on that property and its owner.
+  const startProperty = new URLSearchParams(window.location.search).get("property") ?? "";
+  const [ownerPick, setOwner] = useState("");
+  const [property, setProperty] = useState(startProperty);
   const from = `${month}-01`;
   return (
     <WithRefs>
-      {(refs) => (
+      {(refs) => {
+        const owner = ownerPick || (property ? refs.propertyOwner.get(property) ?? "" : "");
+        return (
         <>
           <div className="page-head">
             <div>
@@ -465,7 +538,8 @@ export function StaffTransactions() {
           </div>
           <MonthLedger refs={refs} from={from} month={month} owner={owner} property={property} />
         </>
-      )}
+        );
+      }}
     </WithRefs>
   );
 }

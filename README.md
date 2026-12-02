@@ -135,3 +135,7 @@ ledger keeps a balance for each owner (receipts minus disbursements on their pro
 - **Reconciliations** save and print the amount held for every owner (rent account) and every tenant's deposit
   (deposit account) on the reconciliation date.
 - The **Ledger** can be filtered by owner and property as well as month.
+- **Property pages** (Records → Properties → click an address): owner and terms, preferred vendors, units and
+  current tenants with contact details, every lease with its signed files, work orders, the last 12 months of money,
+  trust balance, move-outs in progress and other documents. The Properties list shows tenants by unit; the Tenants
+  list shows each tenant's property and owner.

@@ -280,3 +280,14 @@ fieldset.checks .check{min-width:150px}
 .parties-saved summary{cursor:pointer;color:var(--pine);font-weight:600}
 @media print{.tabs{display:none}.book{break-inside:auto}}
 .combo{display:grid;gap:6px}
+.cell-line{display:block}
+.cell-line + .cell-line{margin-top:2px}
+/* Property page */
+.crumbs{font-size:.85rem;margin:0 0 4px;color:#7C8A99}
+.crumbs a{color:var(--pine);font-weight:600;text-decoration:none}
+.detail-grid{display:grid;gap:16px;margin-top:16px}
+@media(min-width:900px){.detail-grid{grid-template-columns:1fr 1fr}}
+.detail-grid .card{margin:0}
+.tbl tr.past td{color:#8A97A5}
+.doc-list{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px;font-size:.92rem}
+.doc-list a{color:var(--pine);font-weight:600}
