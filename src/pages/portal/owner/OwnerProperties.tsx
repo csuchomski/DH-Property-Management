@@ -1,5 +1,6 @@
 // Owners: their properties at a glance (occupancy, rent, value, equity, cash flow), each opening its page.
 import { useOwnerSelection } from "../../../components/OwnerPicker";
+import { Performance } from "../../../components/Performance";
 import { Loading } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
 import { money } from "../../../lib/format";
@@ -112,6 +113,11 @@ export default function OwnerProperties() {
             ))}
           </div>
         </>
+      )}
+      {d && rows.length > 0 && ownerId && (
+        <div style={{ marginTop: 18 }}>
+          <Performance ownerId={ownerId} />
+        </div>
       )}
       {d && rows.length === 0 && <p className="muted">No properties yet.</p>}
     </>

@@ -58,6 +58,7 @@ export default function TaxSummary() {
     return { id: p.id, address: p.address, rents, fee, lines, total, income: Math.round((rents - total) * 100) / 100 };
   });
   const mortgagePaid = sum(rows.filter((t) => t.category === "mortgage_payment"));
+  const capitalPaid = sum(rows.filter((t) => t.kind === "disbursement" && t.category === "capital_improvement"));
   const tot = (f: (c: (typeof cols)[number]) => number) => Math.round(cols.reduce((s, c) => s + f(c), 0) * 100) / 100;
   const years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i);
   const invoices = useInvoices(rows.filter((t) => t.kind === "disbursement").map((t) => t.id));
@@ -236,6 +237,13 @@ export default function TaxSummary() {
           Covers only what passed through our books. Mortgage interest (line 12), and any insurance or property tax you
           paid directly, come from your own records. Line 18, depreciation, is left to your CPA. Not tax advice.
         </p>
+        {capitalPaid > 0 && (
+          <p className="notice" style={{ marginTop: 10 }}>
+            We paid {acct(capitalPaid)} for capital improvements (a new roof, furnace, appliances and the like) in {year}. Those
+            aren't deducted in one year: they're depreciated over time, so they're not in the lines above. Your CPA will set up
+            the depreciation; the year-end packet lists each one with its invoice.
+          </p>
+        )}
         {mortgagePaid > 0 && (
           <p className="notice" style={{ marginTop: 10 }}>
             We paid {acct(mortgagePaid)} toward your mortgage from your trust balance in {year}. That isn't listed as an

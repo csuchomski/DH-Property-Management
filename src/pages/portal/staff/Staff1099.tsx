@@ -9,7 +9,7 @@ import { withBase } from "../../../lib/base";
 import { ACCEPT, checkFile, staffUpload } from "../../../lib/documents";
 import { acct } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../../lib/types";
+import { INCOME_CATEGORIES, isOutflow } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 
 interface T {
@@ -59,7 +59,7 @@ export default function Staff1099() {
 
   const d = data.data;
   const income = (c: string) => (INCOME_CATEGORIES as readonly string[]).includes(c);
-  const expense = (c: string) => (EXPENSE_CATEGORIES as readonly string[]).includes(c);
+  const expense = (c: string) => isOutflow(c);
   const owners = (d?.owners ?? [])
     .map((o) => {
       const rents = d!.txns

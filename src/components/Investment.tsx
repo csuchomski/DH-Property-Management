@@ -136,6 +136,7 @@ function ReturnsCard({ r, staff }: { r: ReturnType<typeof computeReturns>; staff
             <tr><td>Costs you pay directly (escrow, insurance, HOA…)</td><td className="n neg">−{money(r.ownerCosts)}</td></tr>
             <tr className="total"><td>Net operating income</td><td className="n">{signed(r.noi)}</td></tr>
             <tr><td>Mortgage payments (principal and interest)</td><td className="n neg">−{money(r.debtService)}</td></tr>
+            {r.capex > 0 && <tr><td>Capital improvements</td><td className="n neg">−{money(r.capex)}</td></tr>}
             <tr className="total"><td>Cash flow</td><td className="n">{signed(r.cashFlow)}</td></tr>
           </tbody>
         </table>

@@ -8,11 +8,12 @@ import { withBase } from "../../../lib/base";
 import { KIND_LABEL, PROPERTY_KINDS, downloadUrl, signedLinks, staffDelete, staffUpload, type DocumentRow } from "../../../lib/documents";
 import { DocumentsPanel } from "../../../components/DocViewer";
 import { InvestmentPanel } from "../../../components/Investment";
+import { Performance } from "../../../components/Performance";
 import { InspectionsCard } from "../../../components/InspectionsCard";
 import { MarketRentCheck, economics } from "../../../components/MarketRent";
 import { acct, fullDate, money, pct, shortDate } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
-import { CATEGORY_LABEL, isExpense, isIncome, type Lease, type Owner, type Property, type Unit, type WorkOrder } from "../../../lib/types";
+import { CATEGORY_LABEL, isOutflow, isIncome, type Lease, type Owner, type Property, type Unit, type WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 import { tradeLabel, type Trade, type VendorPreference } from "../../../lib/vendors";
 import { useStickyHead } from "../../../lib/useStickyHead";
@@ -128,7 +129,7 @@ export default function StaffProperty() {
   const econ = economics(units.map((u) => ({ unit: u, place: `${p.address}${u.label ? ` — ${u.label}` : ""}`, rent: currentLease(u)?.rent ?? null })));
   const deposits = leased.reduce((s, l) => s + Number(l.deposit), 0);
   const income = d.txns.filter((t) => isIncome(t.category)).reduce((s, t) => s + Number(t.amount), 0);
-  const expenses = d.txns.filter((t) => isExpense(t.category)).reduce((s, t) => s + Number(t.amount), 0);
+  const expenses = d.txns.filter((t) => isOutflow(t.category)).reduce((s, t) => s + Number(t.amount), 0);
   const openWOs = d.workOrders.filter((w) => w.status !== "closed" && w.status !== "declined");
   const pendingMoveOuts = d.moveOuts.filter((m) => !m.deposit_statement_sent_on);
   const leaseUnit = new Map(units.flatMap((u) => u.leases.map((l) => [l.id, u] as const)));
@@ -347,6 +348,7 @@ export default function StaffProperty() {
           <h2>Owner's investment: value, mortgage and returns</h2>
         </summary>
         <InvestmentPanel property={p} staff />
+        <Performance ownerId={p.owner_id} propertyId={p.id} />
       </details>
 
       <InspectionsCard propertyId={p.id} staff />

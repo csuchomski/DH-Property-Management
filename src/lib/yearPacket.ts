@@ -4,7 +4,7 @@
 import { BUCKET, type DocumentRow } from "./documents";
 import { managementFee, sum } from "./portfolio";
 import { supabase } from "./supabase";
-import { CATEGORY_LABEL, SCHEDULE_E, isExpense, isIncome, type Transaction } from "./types";
+import { CATEGORY_LABEL, SCHEDULE_E, isCapital, isIncome, isOutflow, type Transaction } from "./types";
 
 export interface PacketInput {
   year: number;
@@ -106,6 +106,8 @@ export async function buildYearPacket(input: PacketInput): Promise<{ blob: Blob;
   row([{ t: "20", x: M, b: true }, { t: "Total expenses", x: M + 40, b: true }, { t: usd(expenses), x: W - M, right: true, b: true }]);
   row([{ t: "", x: M }, { t: "Income before depreciation", x: M + 40, b: true }, { t: usd(rents - expenses), x: W - M, right: true, b: true }]);
   y -= 8;
+  const capital = sum(ts.filter((t) => t.kind === "disbursement" && isCapital(t.category)));
+  if (capital) row([{ t: "Capital improvements paid (depreciated over time, not a line above; ask your CPA)", x: M, w: 400 }, { t: usd(capital), x: W - M, right: true }]);
   row([{ t: "Paid out to you during the year", x: M }, { t: usd(payouts), x: W - M, right: true }]);
   if (mortgage) row([{ t: "Mortgage payments made for you (interest is on your lender's Form 1098)", x: M, w: 400 }, { t: usd(mortgage), x: W - M, right: true }]);
   row([{ t: `Vendor invoices included at the end of this packet`, x: M }, { t: String(invoiceDocs.length), x: W - M, right: true }]);
@@ -126,8 +128,8 @@ export async function buildYearPacket(input: PacketInput): Promise<{ blob: Blob;
     need(120);
     heading(monthName(m, input.year), 12);
     const rec = mt.filter((t) => t.kind === "receipt" && isIncome(t.category));
-    const bills = mt.filter((t) => t.kind === "disbursement" && isExpense(t.category));
-    const other = mt.filter((t) => !isIncome(t.category) && !isExpense(t.category));
+    const bills = mt.filter((t) => t.kind === "disbursement" && isOutflow(t.category));
+    const other = mt.filter((t) => !isIncome(t.category) && !isOutflow(t.category));
     if (rec.length) {
       row([{ t: "Receipts", x: M, b: true }]);
       for (const t of rec)

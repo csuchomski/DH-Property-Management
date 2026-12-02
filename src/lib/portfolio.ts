@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { FEE_CATEGORIES, isExpense, isIncome, type Lease, type Owner, type Property, type Transaction, type Unit } from "./types";
+import { FEE_CATEGORIES, isOutflow, isIncome, type Lease, type Owner, type Property, type Transaction, type Unit } from "./types";
 
 export type UnitWithLeases = Unit & { leases: Lease[] };
 export type PropertyWithUnits = Property & { units: UnitWithLeases[] };
@@ -81,7 +81,7 @@ export function summarizeByProperty(txns: TxnWithProperty[], rate: number): Prop
     .map(([id, ts]) => {
       // Owner contributions, fee transfers and payouts move money but aren't income or expense.
       const collected = sum(ts.filter((t) => t.kind === "receipt" && isIncome(t.category)));
-      const operating = sum(ts.filter((t) => t.kind === "disbursement" && isExpense(t.category)));
+      const operating = sum(ts.filter((t) => t.kind === "disbursement" && isOutflow(t.category)));
       const fee = managementFee(ts, rate);
       return {
         property: { id, address: ts[0].properties.address, city: ts[0].properties.city },

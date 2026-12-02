@@ -507,7 +507,14 @@ function MonthLedger({ refs, from, month, owner, property }: { refs: Refs; from:
   const propLabel = new Map(refs.properties.map((o) => [o.value, o.label]));
   const columns: Column[] = [
     { key: "txn_date", label: "Date", type: "date", required: true, default: todayISO(), render: (r) => shortDate(r.txn_date as string) },
-    { key: "category", label: "Category", options: CATEGORY_OPTIONS, required: true, render: (r) => CATEGORY_LABEL[r.category as string] ?? String(r.category) },
+    {
+      key: "category",
+      label: "Category",
+      options: CATEGORY_OPTIONS,
+      required: true,
+      render: (r) => CATEGORY_LABEL[r.category as string] ?? String(r.category),
+      hint: "Repair: fixing what's there. Capital improvement: replacing or upgrading something that lasts years (roof, furnace, appliance). Turnover: cleaning and paint between tenants.",
+    },
     { key: "kind", label: "Kind", list: false, form: false },
     {
       key: "where",

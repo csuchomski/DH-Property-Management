@@ -282,3 +282,20 @@ first-response time and on-time share for maintenance and leads over 30 and 90 d
 - **Inspections:** start one from a unit page (routine, move-in, move-out, drive-by) with a checklist by area, rate
   each item, add notes and photos, write a summary, then **Share with owner** (emails them a link). Owners see
   shared reports on their property page; printable.
+
+## Performance
+
+- Owners' **Properties** page (whole portfolio) and each **property page** (also inside staff property pages, under
+  Owner's investment) show Performance for the last 12 or 24 months or all time: cash flow, rolling cash-on-cash,
+  operating cost ratio and collection rate, plain-language notes (costs above typical ranges with the biggest item,
+  collection, missing numbers), and charts: cash flow by month, costs as a share of rent (stacked by bucket), returns
+  over time (rolling cash-on-cash and cap rate), equity built (down payment, principal paid, appreciation) and rent
+  health (collected vs due, economic and physical occupancy), each with a hover readout and a numbers table, plus a
+  "this period vs typical" table.
+- Cost buckets: repairs and maintenance; capital improvements; turnover and leasing (turnover, advertising, leasing
+  fee); management fees (computed at the owner's rate); taxes and insurance (plus escrow and costs owners pay
+  directly); utilities and grounds; other; vacancy and unpaid rent (empty unit-months at market rent, plus rent due
+  minus rent collected, from leases).
+- New ledger categories: **Capital improvement** (depreciated; shown on statements and in the year-end packet but not
+  on Schedule E lines, kept out of NOI and cap rate, counted in cash flow), **Turnover** (Schedule E line 7) and
+  **Leasing fee** (line 8, commissions). Calculations: `src/lib/performance.ts`; charts: `src/components/Charts.tsx`.

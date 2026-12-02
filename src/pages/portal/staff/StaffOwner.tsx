@@ -10,7 +10,7 @@ import { Loading, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
 import { acct, fullDate, money, pct, shortDate } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
-import { CATEGORY_LABEL, isExpense, isIncome, type Lease, type Owner, type Property, type Unit, type WorkOrder } from "../../../lib/types";
+import { CATEGORY_LABEL, isOutflow, isIncome, type Lease, type Owner, type Property, type Unit, type WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 import { tradeLabel, type Trade, type VendorPreference } from "../../../lib/vendors";
 import { useStickyHead } from "../../../lib/useStickyHead";
@@ -114,7 +114,7 @@ export default function StaffOwner() {
   const econ = economics(d.properties.flatMap((p) => p.units.map((u) => ({ unit: u, place: `${p.address}${u.label ? ` — ${u.label}` : ""}`, rent: currentLease(u)?.rent ?? null }))));
   const rent = leased.reduce((s, l) => s + Number(l.rent), 0);
   const income = d.txns.filter((t) => isIncome(t.category)).reduce((s, t) => s + Number(t.amount), 0);
-  const expenses = d.txns.filter((t) => isExpense(t.category)).reduce((s, t) => s + Number(t.amount), 0);
+  const expenses = d.txns.filter((t) => isOutflow(t.category)).reduce((s, t) => s + Number(t.amount), 0);
   const fees = d.txns.filter((t) => t.category === "management_fee").reduce((s, t) => s + Number(t.amount), 0);
   const payouts = d.txns.filter((t) => t.category === "owner_distribution");
   const paidOut = payouts.reduce((s, t) => s + Number(t.amount), 0);

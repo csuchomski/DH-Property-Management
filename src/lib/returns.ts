@@ -15,7 +15,7 @@
 //   IRR             yearly rate that makes these cash flows net to zero: −cash invested at purchase,
 //                   each month's cash flow since then, and today's equity after selling costs as if sold.
 //                   Months before the ledger begins use the average of the months on record.
-import { INCOME_CATEGORIES, EXPENSE_CATEGORIES } from "./types";
+import { INCOME_CATEGORIES, EXPENSE_CATEGORIES, CAPITAL_CATEGORIES } from "./types";
 import { parseDate, todayISO } from "./format";
 
 export interface Finances {
@@ -100,14 +100,15 @@ export function estimateBalance(f: Finances, today = todayISO()) {
 
 // Monthly net figures from the trust ledger for one property.
 export function monthly(txns: Txn[]) {
-  const m = new Map<string, { income: number; opex: number; fees: number; mortgage: number }>();
+  const m = new Map<string, { income: number; opex: number; fees: number; mortgage: number; capex: number }>();
   for (const t of txns) {
     const k = ym(t.txn_date);
-    const row = m.get(k) ?? { income: 0, opex: 0, fees: 0, mortgage: 0 };
+    const row = m.get(k) ?? { income: 0, opex: 0, fees: 0, mortgage: 0, capex: 0 };
     const amt = Number(t.amount);
     const sign = t.kind === "receipt" ? 1 : -1;
     if ((INCOME_CATEGORIES as readonly string[]).includes(t.category)) row.income += sign * amt;
     else if ((EXPENSE_CATEGORIES as readonly string[]).includes(t.category)) row.opex -= sign * amt; // refunds reduce expenses
+    else if ((CAPITAL_CATEGORIES as readonly string[]).includes(t.category)) row.capex -= sign * amt;
     else if (t.category === "management_fee") row.fees -= sign * amt;
     else if (t.category === "mortgage_payment") row.mortgage -= sign * amt;
     else continue; // owner contributions and payouts are the owner's own money moving
@@ -153,6 +154,7 @@ export interface Returns {
   ownerCosts: number;
   noi: number;
   debtService: number;
+  capex: number;
   cashFlow: number;
   capRate: number | null;
   cashInvested: number | null;
@@ -180,13 +182,14 @@ export function computeReturns(f: Finances | null, values: ValueRow[], txns: Txn
   // Last 12 full months plus this month so far would double count; use the 12 months ending last month,
   // or this month too when the ledger is younger than a year.
   const windowStart = addMonths(thisMonth, -12);
-  let income = 0, opex = 0, fees = 0, trustMortgage = 0;
+  let income = 0, opex = 0, fees = 0, trustMortgage = 0, capex = 0;
   for (const [k, r] of months) {
     if (k >= windowStart && k < thisMonth) {
       income += r.income;
       opex += r.opex;
       fees += r.fees;
       trustMortgage += r.mortgage;
+      capex += r.capex;
     }
   }
   const recordMonths = [...months.keys()].filter((k) => k < thisMonth).sort();
@@ -197,12 +200,13 @@ export function computeReturns(f: Finances | null, values: ValueRow[], txns: Txn
   opex *= scale;
   fees *= scale;
   trustMortgage *= scale;
+  capex *= scale;
 
   const ownerPaysMortgage = f?.mortgage_paid_by !== "trust";
   const ownerCosts = ((n(f?.other_monthly_costs) ?? 0) + (ownerPaysMortgage ? n(f?.monthly_escrow) ?? 0 : 0)) * 12;
   const noi = income - opex - fees - ownerCosts;
   const debtService = ownerPaysMortgage ? (n(f?.monthly_payment) ?? 0) * 12 : trustMortgage;
-  const cashFlow = noi - debtService;
+  const cashFlow = noi - debtService - capex;
 
   const price = n(f?.purchase_price);
   const loan = n(f?.original_loan) ?? 0;
@@ -232,8 +236,8 @@ export function computeReturns(f: Finances | null, values: ValueRow[], txns: Txn
         flows.push(avg);
         assumed++;
       } else {
-        const x = r ?? { income: 0, opex: 0, fees: 0, mortgage: 0 };
-        flows.push(x.income - x.opex - x.fees - x.mortgage - ownerMonthly);
+        const x = r ?? { income: 0, opex: 0, fees: 0, mortgage: 0, capex: 0 };
+        flows.push(x.income - x.opex - x.fees - x.mortgage - x.capex - ownerMonthly);
       }
     }
     const sale = equity - (value ?? 0) * (Number(f.selling_cost_pct ?? 6) / 100);
@@ -257,6 +261,7 @@ export function computeReturns(f: Finances | null, values: ValueRow[], txns: Txn
     ownerCosts,
     noi,
     debtService,
+    capex,
     cashFlow,
     capRate: value ? noi / value : null,
     cashInvested,

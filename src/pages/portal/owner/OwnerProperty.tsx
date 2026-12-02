@@ -2,6 +2,7 @@
 import { useParams } from "react-router-dom";
 import { DocumentsPanel } from "../../../components/DocViewer";
 import { InvestmentPanel } from "../../../components/Investment";
+import { Performance } from "../../../components/Performance";
 import { InspectionsCard } from "../../../components/InspectionsCard";
 import MapEmbed from "../../../components/MapEmbed";
 import { LeaseTag, Loading, WorkOrderTag } from "../../../components/Status";
@@ -18,6 +19,7 @@ type L = Lease & { lease_tenants: { tenants: { id: string; full_name: string } |
 type U = Unit & { leases: L[] };
 interface Prop {
   id: string;
+  owner_id: string;
   address: string;
   city: string;
   state: string | null;
@@ -88,6 +90,8 @@ export default function OwnerProperty() {
       </div>
 
       <InvestmentPanel property={p} />
+
+      <Performance ownerId={p.owner_id} propertyId={p.id} />
 
       <div className="card">
         <h2>Units and tenants</h2>

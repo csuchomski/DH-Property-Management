@@ -3,7 +3,7 @@ import { useOwnerSelection } from "../../../components/OwnerPicker";
 import { Loading } from "../../../components/Status";
 import { acct, money, monthLabel, nextMonth, pct, shortDate } from "../../../lib/format";
 import { currentLease, loadPortfolio, loadTransactions, loadTrustPosition, managementFee, sum, summarizeByProperty } from "../../../lib/portfolio";
-import { CATEGORY_LABEL, isExpense, isIncome } from "../../../lib/types";
+import { CATEGORY_LABEL, isOutflow, isIncome } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 import { InvoiceLinks, useInvoices } from "../../../components/Invoices";
 
@@ -36,9 +36,9 @@ export default function Statements() {
   const rate = Number(owner?.mgmt_rate ?? 0);
   const rows = txns.data ?? [];
   const receipts = rows.filter((t) => t.kind === "receipt" && isIncome(t.category));
-  const disb = rows.filter((t) => t.kind === "disbursement" && isExpense(t.category));
+  const disb = rows.filter((t) => t.kind === "disbursement" && isOutflow(t.category));
   const invoices = useInvoices(rows.filter((t) => t.kind === "disbursement").map((t) => t.id));
-  const transfers = rows.filter((t) => !isIncome(t.category) && !isExpense(t.category));
+  const transfers = rows.filter((t) => !isIncome(t.category) && !isOutflow(t.category));
   const paidOut = sum(transfers.filter((t) => t.category === "owner_distribution"));
   const trustBalance = (trust.data ?? []).reduce((s, r) => s + Number(r.balance), 0);
   const byProperty = summarizeByProperty(rows, rate);

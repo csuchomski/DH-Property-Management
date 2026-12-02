@@ -114,17 +114,23 @@ export interface Transaction {
 export const INCOME_CATEGORIES = ["rent", "late_fee", "other_income"] as const;
 // Expenses paid from trust on the owner's behalf.
 export const EXPENSE_CATEGORIES = [
-  "repairs", "cleaning_maintenance", "grounds", "utilities", "supplies",
-  "advertising", "legal_professional", "insurance", "taxes", "other",
+  "repairs", "cleaning_maintenance", "turnover", "grounds", "utilities", "supplies",
+  "advertising", "leasing_fee", "legal_professional", "insurance", "taxes", "other",
 ] as const;
+// Capital improvements: paid from trust like a bill, but depreciated rather than expensed, and kept out
+// of operating costs (NOI, cap rate). They still reduce the owner's cash flow.
+export const CAPITAL_CATEGORIES = ["capital_improvement"] as const;
 // Money moving in or out of trust that is neither income nor an expense.
 export const TRANSFER_CATEGORIES = ["owner_contribution", "management_fee", "owner_distribution", "mortgage_payment"] as const;
 
 export const RECEIPT_CATEGORIES = [...INCOME_CATEGORIES, "owner_contribution"] as const;
-export const DISBURSEMENT_CATEGORIES = [...EXPENSE_CATEGORIES, "management_fee", "owner_distribution", "mortgage_payment"] as const;
+export const DISBURSEMENT_CATEGORIES = [...EXPENSE_CATEGORIES, ...CAPITAL_CATEGORIES, "management_fee", "owner_distribution", "mortgage_payment"] as const;
 
 export const isIncome = (c: string) => (INCOME_CATEGORIES as readonly string[]).includes(c);
 export const isExpense = (c: string) => (EXPENSE_CATEGORIES as readonly string[]).includes(c);
+export const isCapital = (c: string) => (CAPITAL_CATEGORIES as readonly string[]).includes(c);
+// Money spent on the property, operating or capital: what statements list as bills paid.
+export const isOutflow = (c: string) => isExpense(c) || isCapital(c);
 
 export const CATEGORY_LABEL: Record<string, string> = {
   rent: "Rent",
@@ -132,6 +138,9 @@ export const CATEGORY_LABEL: Record<string, string> = {
   other_income: "Other income",
   repairs: "Repair",
   cleaning_maintenance: "Cleaning & maintenance",
+  turnover: "Turnover (cleaning, paint, make-ready)",
+  capital_improvement: "Capital improvement",
+  leasing_fee: "Leasing fee to DH",
   grounds: "Grounds",
   utilities: "Utilities",
   supplies: "Supplies",
@@ -149,7 +158,8 @@ export const CATEGORY_LABEL: Record<string, string> = {
 // Schedule E line for each category. Management fees (line 11) are computed, not stored.
 export const SCHEDULE_E: { line: number; label: string; categories: string[] }[] = [
   { line: 5, label: "Advertising", categories: ["advertising"] },
-  { line: 7, label: "Cleaning and maintenance", categories: ["cleaning_maintenance"] },
+  { line: 7, label: "Cleaning and maintenance", categories: ["cleaning_maintenance", "turnover"] },
+  { line: 8, label: "Commissions (leasing fees)", categories: ["leasing_fee"] },
   { line: 9, label: "Insurance", categories: ["insurance"] },
   { line: 10, label: "Legal and professional fees", categories: ["legal_professional"] },
   { line: 14, label: "Repairs", categories: ["repairs"] },
