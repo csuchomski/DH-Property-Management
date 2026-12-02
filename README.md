@@ -151,6 +151,18 @@ ledger keeps a balance for each owner (receipts minus disbursements on their pro
   buttons. Setting the status to Listed publishes it on the Rentals page with those details.
 - **Maps**: property and unit pages show a Google map of the address (no API key needed).
 
+## Security
+
+- Every table has row level security; owners see only their own records, tenants only their own lease, and
+  signed-out visitors can only submit the quote and rental application forms (rate-limited: 5 per hour per
+  connection, 40 per hour overall) and read listed rentals.
+- `audit_log` records every insert, change and delete on transactions, reconciliations, owners, properties,
+  leases, accounts and settings, with who and before/after values. Staff can read it (Trust books → Change log);
+  no one can edit or delete it through the app.
+- The site sends a Content-Security-Policy (index.html, filled in by vite.config.ts) allowing only this site,
+  Supabase, Google Fonts and embedded Google Maps.
+- Secrets (service role key, SMTP password) live only in Supabase Edge Function secrets.
+
 ## Owner updates
 
 - **Event emails** (owners on "Everything as it happens"): repair opened (urgent flagged), scheduled, finished

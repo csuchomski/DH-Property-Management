@@ -3,6 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Only this site, Supabase, Google Fonts and Google Maps (embedded) may load; no inline or outside scripts. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: %SUPABASE_ORIGIN%; connect-src 'self' %SUPABASE_ORIGIN% %SUPABASE_WS%; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'%UPGRADE%"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>DH Property Management — Property management for small portfolios in SE Wisconsin</title>
     <meta name="description" content="Property management with no door minimum in Waukesha, Walworth and Milwaukee counties. Maintenance requests any hour, a written read on every property each month, a percentage of rent collected and no markup on repairs." />
     <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />

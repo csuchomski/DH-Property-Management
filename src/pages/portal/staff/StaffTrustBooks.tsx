@@ -1,17 +1,19 @@
 // Trust books: the journal, each owner's ledger, and the month-end trial balance (REEB 18).
 import { useSearchParams } from "react-router-dom";
 import { Loading } from "../../../components/Status";
+import ChangeLog from "./ChangeLog";
 import { acct, fullDate, monthLabel, nextMonth } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
 import { cents, loadBookTxns, signed, type BookTxn } from "../../../lib/trustBooks";
 import { CATEGORY_LABEL } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 
-type Tab = "journal" | "ledgers" | "trial";
+type Tab = "journal" | "ledgers" | "trial" | "log";
 const TABS: { id: Tab; label: string }[] = [
   { id: "journal", label: "Journal" },
   { id: "ledgers", label: "Owner ledgers" },
   { id: "trial", label: "Trial balance" },
+  { id: "log", label: "Change log" },
 ];
 
 function lastMonth() {
@@ -87,6 +89,7 @@ export default function StaffTrustBooks() {
         <OwnerLedgers before={before} during={during} month={month} owners={owners.data ?? []} owner={owner} setOwner={(v) => set("owner", v)} />
       )}
       {txns.data && tab === "trial" && <TrialBalance all={all} end={end} month={month} />}
+      {tab === "log" && <ChangeLog month={month} />}
     </>
   );
 }
