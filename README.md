@@ -139,3 +139,9 @@ ledger keeps a balance for each owner (receipts minus disbursements on their pro
   current tenants with contact details, every lease with its signed files, work orders, the last 12 months of money,
   trust balance, move-outs in progress and other documents. The Properties list shows tenants by unit; the Tenants
   list shows each tenant's property and owner.
+- **Owner pages** and **tenant pages** (click a name on the Owners or Tenants list, or anywhere it's linked): owners
+  show contact and terms, portal sign-in, properties with tenants and trust balance per property, open work orders,
+  preferred vendors and payouts; tenants show contact, portal sign-in, home and roommates, lease history with files,
+  payments, maintenance requests and move-out status.
+- **Sorting and filtering**: on the Properties, Owners and Tenants lists, click a heading to sort and use the filter
+  row under the headings (on phones: Search and Sort by).

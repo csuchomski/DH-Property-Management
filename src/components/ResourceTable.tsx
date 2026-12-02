@@ -35,6 +35,9 @@ export interface Column {
   list?: boolean; // show in the table (default true)
   form?: boolean; // show in the form (default true)
   render?: (row: Row) => ReactNode;
+  // Plain text for filtering and sorting a rendered column (defaults to the shown value).
+  textOf?: (row: Row) => string;
+  filter?: "text" | "select" | false; // filter control; options columns default to a dropdown
 }
 
 interface Props {
@@ -54,6 +57,27 @@ interface Props {
   onSaved?: () => void;
   // Adjust values before saving (e.g. derive property from unit). Throw to show an error.
   transform?: (values: Record<string, unknown>) => Record<string, unknown>;
+  // Click headings to sort; a filter row under them (and a search box on phones).
+  sortFilter?: boolean;
+}
+
+// The text a column shows for a row, for filtering and sorting.
+function textOf(col: Column, row: Row): string {
+  if (col.textOf) return col.textOf(row);
+  const v = row[col.key];
+  if (v === null || v === undefined) return "";
+  if (col.type === "bool") return v ? "Yes" : "No";
+  if (col.options) return col.options.find((o) => o.value === v)?.label ?? String(v);
+  return String(v);
+}
+const isNum = (c: Column) => c.type === "money" || c.type === "number";
+function compare(col: Column, a: Row, b: Row) {
+  if (isNum(col)) {
+    const x = a[col.key] === null || a[col.key] === undefined ? -Infinity : Number(a[col.key]);
+    const y = b[col.key] === null || b[col.key] === undefined ? -Infinity : Number(b[col.key]);
+    return x - y;
+  }
+  return textOf(col, a).localeCompare(textOf(col, b), undefined, { numeric: true, sensitivity: "base" });
 }
 
 // Values from the form, typed for Postgres. Blank optional fields become null.
@@ -81,6 +105,9 @@ export default function ResourceTable(props: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(null);
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState("");
   // Current values of the form's dropdowns, so dependent lists can follow them.
   const [picks, setPicks] = useState<Record<string, string>>({});
 
@@ -95,6 +122,32 @@ export default function ResourceTable(props: Props) {
   }, [table, select, JSON.stringify([eq, props.range, props.notIn]), ...deps]);
 
   const listCols = columns.filter((c) => c.list !== false);
+
+  // Filtered and sorted rows (client side; lists are small).
+  const all = rows.data ?? [];
+  const shown = (() => {
+    if (!props.sortFilter) return all;
+    const q = search.trim().toLowerCase();
+    let out = all.filter((r) =>
+      listCols.every((c) => {
+        const f = (filters[c.key] ?? "").trim().toLowerCase();
+        if (!f) return true;
+        const kind = c.filter ?? (c.options ? "select" : "text");
+        const t = textOf(c, r).toLowerCase();
+        return kind === "select" ? t === f : t.includes(f);
+      }) && (!q || listCols.some((c) => textOf(c, r).toLowerCase().includes(q))),
+    );
+    if (sort) {
+      const col = listCols.find((c) => c.key === sort.key);
+      if (col) out = [...out].sort((a, b) => compare(col, a, b) * sort.dir);
+    }
+    return out;
+  })();
+  const filtering = Object.values(filters).some((v) => v.trim()) || !!search.trim();
+  const toggleSort = (key: string) =>
+    setSort((s) => (s?.key !== key ? { key, dir: 1 } : s.dir === 1 ? { key, dir: -1 } : null));
+  // Choices for a dropdown filter: the values present in the list.
+  const choices = (c: Column) => [...new Set(all.map((r) => textOf(c, r)).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const formCols = columns.filter((c) => c.form !== false);
   const selectCols = formCols.filter((c) => c.options || c.optionsFor);
   const optionsOf = (c: Column, vals: Record<string, string>) => (c.optionsFor ? c.optionsFor(vals) : c.options ?? []);
@@ -287,21 +340,108 @@ export default function ResourceTable(props: Props) {
 
       <Loading error={rows.error} loading={rows.loading && !rows.data} />
       {rows.data?.length === 0 && <p className="muted">Nothing here yet.</p>}
+      {props.sortFilter && !!all.length && (
+        <div className="rt-tools">
+          <label className="field">
+            <span>Search</span>
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Any column" />
+          </label>
+          <label className="field">
+            <span>Sort by</span>
+            <select
+              value={sort ? `${sort.key}:${sort.dir}` : ""}
+              onChange={(e) => {
+                const [key, dir] = e.target.value.split(":");
+                setSort(key ? { key, dir: dir === "-1" ? -1 : 1 } : null);
+              }}
+            >
+              <option value="">Default</option>
+              {listCols.flatMap((c) => [
+                <option key={c.key + "1"} value={`${c.key}:1`}>{c.label} {isNum(c) ? "low → high" : "A → Z"}</option>,
+                <option key={c.key + "-1"} value={`${c.key}:-1`}>{c.label} {isNum(c) ? "high → low" : "Z → A"}</option>,
+              ])}
+            </select>
+          </label>
+        </div>
+      )}
+      {props.sortFilter && filtering && (
+        <p className="muted rt-count">
+          Showing {shown.length} of {all.length}.{" "}
+          <button
+            className="link-btn"
+            onClick={() => {
+              setFilters({});
+              setSearch("");
+            }}
+          >
+            Clear filters
+          </button>
+        </p>
+      )}
       {!!rows.data?.length && (
         <div className="tbl-wrap">
           <table className="tbl rt">
             <thead>
               <tr>
                 {listCols.map((c) => (
-                  <th key={c.key} className={c.type === "money" || c.type === "number" ? "n" : undefined}>
-                    {c.label}
+                  <th
+                    key={c.key}
+                    className={c.type === "money" || c.type === "number" ? "n" : undefined}
+                    aria-sort={sort?.key === c.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
+                  >
+                    {props.sortFilter ? (
+                      <button className="th-sort" onClick={() => toggleSort(c.key)} title="Sort">
+                        {c.label}
+                        <span aria-hidden="true" className={sort?.key === c.key ? "on" : undefined}>
+                          {sort?.key === c.key ? (sort.dir === 1 ? " ▲" : " ▼") : " ↕"}
+                        </span>
+                      </button>
+                    ) : (
+                      c.label
+                    )}
                   </th>
                 ))}
                 <th />
               </tr>
+              {props.sortFilter && (
+                <tr className="filter-row">
+                  {listCols.map((c) => {
+                    const kind = c.filter ?? (c.options ? "select" : "text");
+                    return (
+                      <th key={c.key}>
+                        {kind === "select" ? (
+                          <select
+                            aria-label={`Filter ${c.label}`}
+                            value={filters[c.key] ?? ""}
+                            onChange={(e) => setFilters((f) => ({ ...f, [c.key]: e.target.value }))}
+                          >
+                            <option value="">All</option>
+                            {choices(c).map((v) => (
+                              <option key={v} value={v.toLowerCase()}>{v}</option>
+                            ))}
+                          </select>
+                        ) : kind === "text" ? (
+                          <input
+                            aria-label={`Filter ${c.label}`}
+                            value={filters[c.key] ?? ""}
+                            onChange={(e) => setFilters((f) => ({ ...f, [c.key]: e.target.value }))}
+                            placeholder="Filter"
+                          />
+                        ) : null}
+                      </th>
+                    );
+                  })}
+                  <th />
+                </tr>
+              )}
             </thead>
             <tbody>
-              {rows.data.map((r) => (
+              {shown.length === 0 && (
+                <tr>
+                  <td colSpan={listCols.length + 1} className="muted">Nothing matches.</td>
+                </tr>
+              )}
+              {shown.map((r) => (
                 <tr key={r.id} className={current?.id === r.id ? "editing" : undefined}>
                   {listCols.map((c) => (
                     <td key={c.key} data-label={c.label} className={c.type === "money" || c.type === "number" ? "n" : undefined}>

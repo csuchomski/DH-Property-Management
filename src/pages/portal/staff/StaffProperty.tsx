@@ -190,7 +190,7 @@ export default function StaffProperty() {
           {p.owners ? (
             <dl className="kv">
               <dt>Entity</dt>
-              <dd>{p.owners.name}</dd>
+              <dd><a href={withBase(`/portal/owners/${p.owners.id}`)}>{p.owners.name}</a></dd>
               {p.owners.contact_name && (
                 <>
                   <dt>Contact</dt>
@@ -279,7 +279,7 @@ export default function StaffProperty() {
                             l.lease_tenants.map((x) =>
                               x.tenants ? (
                                 <span className="cell-line" key={x.tenants.id}>
-                                  {x.tenants.full_name}
+                                  <a href={withBase(`/portal/tenants/${x.tenants.id}`)}>{x.tenants.full_name}</a>
                                   {(x.tenants.phone || x.tenants.email) && (
                                     <span className="cell-sub">
                                       {x.tenants.phone && <a href={`tel:${x.tenants.phone.replace(/[^\d+]/g, "")}`}>{x.tenants.phone}</a>}

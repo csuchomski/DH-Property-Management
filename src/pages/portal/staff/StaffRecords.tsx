@@ -49,8 +49,15 @@ export function StaffOwners() {
         table="owners"
         title="Owners"
         order={[{ column: "name" }]}
+        sortFilter
         columns={[
-          { key: "name", label: "Entity", required: true, placeholder: "Kettle Ridge Holdings LLC" },
+          {
+            key: "name",
+            label: "Entity",
+            required: true,
+            placeholder: "Kettle Ridge Holdings LLC",
+            render: (r) => <a href={withBase(`/portal/owners/${r.id}`)}>{String(r.name)}</a>,
+          },
           { key: "contact_name", label: "Contact" },
           {
             key: "email",
@@ -90,8 +97,19 @@ export function StaffProperties() {
             select="*, units(label, leases(status, start_date, lease_tenants(tenants(full_name))))"
             order={[{ column: "address" }]}
             onSaved={reload}
+            sortFilter
             columns={[
-              { key: "owner_id", label: "Owner", options: refs.owners, required: true },
+              {
+                key: "owner_id",
+                label: "Owner",
+                options: refs.owners,
+                required: true,
+                render: (r) => (
+                  <a href={withBase(`/portal/owners/${r.owner_id}`)}>
+                    {refs.owners.find((o) => o.value === r.owner_id)?.label ?? "—"}
+                  </a>
+                ),
+              },
               {
                 key: "address",
                 label: "Street address",
@@ -105,11 +123,18 @@ export function StaffProperties() {
                 options: COUNTIES.map((c) => ({ value: c, label: `${c} County` })),
                 hint: "Leave blank to fill in from the city.",
                 render: (r) => (r.county ? `${r.county}` : <span className="muted">—</span>),
+                textOf: (r) => (r.county ? String(r.county) : ""),
               },
               { key: "state", label: "State", default: "WI", required: true, list: false },
               { key: "zip", label: "ZIP", list: false },
               { key: "kind", label: "Type", placeholder: "Duplex, four-plex, single family…" },
-              { key: "tenants", label: "Tenants", form: false, render: (r) => <PropertyTenants units={r.units as PUnit[]} /> },
+              {
+                key: "tenants",
+                label: "Tenants",
+                form: false,
+                render: (r) => <PropertyTenants units={r.units as PUnit[]} />,
+                textOf: (r) => propertyTenantsText(r.units as PUnit[]),
+              },
               { key: "year_built", label: "Built", type: "number", step: "1" },
               { key: "notes", label: "Notes", type: "textarea", list: false },
             ]}
@@ -162,6 +187,19 @@ export function StaffUnits() {
 
 type PUnit = { label: string; leases: { status: string; start_date: string; lease_tenants: { tenants: { full_name: string } | null }[] }[] };
 
+// The same, as plain text for filtering and sorting.
+function propertyTenantsText(units: PUnit[] | null) {
+  return (units ?? [])
+    .map((u) =>
+      u.leases
+        .filter((l) => l.status !== "ended")
+        .flatMap((l) => l.lease_tenants.map((x) => x.tenants?.full_name))
+        .filter(Boolean)
+        .join(", ") || "Vacant",
+    )
+    .join("; ");
+}
+
 // Who lives at a property now, unit by unit; vacant units say so.
 function PropertyTenants({ units }: { units: PUnit[] | null }) {
   if (!units?.length) return <span className="muted">No units</span>;
@@ -190,27 +228,42 @@ type TLink = {
     status: string;
     start_date: string;
     end_date: string | null;
-    units: { label: string; properties: { address: string; city: string; owners: { name: string } | null } | null } | null;
+    units: { label: string; properties: { id: string; address: string; city: string; owners: { id: string; name: string } | null } | null } | null;
   } | null;
 };
 
+// A tenant's current lease(s); if none, their most recent one.
+function tenantLeases(links: TLink[] | null) {
+  const leases = (links ?? []).map((x) => x.leases).filter((l): l is NonNullable<TLink["leases"]> => !!l);
+  const current = leases.filter((l) => l.status !== "ended");
+  const list = current.length ? current : leases.length ? [[...leases].sort((a, b) => b.start_date.localeCompare(a.start_date))[0]] : [];
+  return { list, former: !current.length };
+}
+const tenantPlaceLine = (l: NonNullable<TLink["leases"]>, show: "place" | "owner") => {
+  const p = l.units?.properties;
+  return show === "owner"
+    ? p?.owners?.name ?? "—"
+    : `${p?.address ?? ""}${l.units?.label ? ` — ${l.units.label}` : ""}${p?.city ? `, ${p.city}` : ""}`;
+};
+function tenantPlaceText(links: TLink[] | null, show: "place" | "owner") {
+  const { list } = tenantLeases(links);
+  return list.length ? list.map((l) => tenantPlaceLine(l, show)).join("; ") : "No lease";
+}
+
 // A tenant's current lease(s); if none, their most recent one, marked former.
 function TenantPlace({ links, show }: { links: TLink[] | null; show: "place" | "owner" }) {
-  const leases = (links ?? []).map((x) => x.leases).filter((l): l is NonNullable<TLink["leases"]> => !!l);
-  if (!leases.length) return <span className="muted">No lease</span>;
-  const current = leases.filter((l) => l.status !== "ended");
-  const list = current.length ? current : [[...leases].sort((a, b) => b.start_date.localeCompare(a.start_date))[0]];
+  const { list, former } = tenantLeases(links);
+  if (!list.length) return <span className="muted">No lease</span>;
+  const current = former ? [] : list;
   return (
     <>
       {list.map((l, i) => {
         const p = l.units?.properties;
-        const text =
-          show === "owner"
-            ? p?.owners?.name ?? "—"
-            : `${p?.address ?? ""}${l.units?.label ? ` — ${l.units.label}` : ""}${p?.city ? `, ${p.city}` : ""}`;
+        const text = tenantPlaceLine(l, show);
+        const href = show === "owner" ? (p?.owners ? `/portal/owners/${p.owners.id}` : null) : p ? `/portal/properties/${p.id}` : null;
         return (
           <span className="cell-line" key={i}>
-            {text}
+            {href ? <a href={withBase(href)}>{text}</a> : text}
             {!current.length && <span className="muted"> (former)</span>}
           </span>
         );
@@ -226,14 +279,33 @@ export function StaffTenants() {
       <ResourceTable
         table="tenants"
         title="Tenants"
-        select="*, lease_tenants(leases(status, start_date, end_date, units(label, properties(address, city, owners(name)))))"
+        select="*, lease_tenants(leases(status, start_date, end_date, units(label, properties(id, address, city, owners(id, name)))))"
         order={[{ column: "full_name" }]}
+        sortFilter
         columns={[
-          { key: "full_name", label: "Name", required: true },
+          {
+            key: "full_name",
+            label: "Name",
+            required: true,
+            render: (r) => <a href={withBase(`/portal/tenants/${r.id}`)}>{String(r.full_name)}</a>,
+          },
           { key: "email", label: "Email" },
           { key: "phone", label: "Phone" },
-          { key: "where", label: "Property", form: false, render: (r) => <TenantPlace links={r.lease_tenants as TLink[]} show="place" /> },
-          { key: "owner", label: "Owner", form: false, render: (r) => <TenantPlace links={r.lease_tenants as TLink[]} show="owner" /> },
+          {
+            key: "where",
+            label: "Property",
+            form: false,
+            render: (r) => <TenantPlace links={r.lease_tenants as TLink[]} show="place" />,
+            textOf: (r) => tenantPlaceText(r.lease_tenants as TLink[], "place"),
+          },
+          {
+            key: "owner",
+            label: "Owner",
+            form: false,
+            filter: "select",
+            render: (r) => <TenantPlace links={r.lease_tenants as TLink[]} show="owner" />,
+            textOf: (r) => tenantPlaceText(r.lease_tenants as TLink[], "owner"),
+          },
         ]}
       />
     </>
@@ -485,7 +557,7 @@ export function StaffTransactions() {
   const [month, setMonth] = useState(todayISO().slice(0, 7));
   // ?property= (e.g. from a property page) starts the filters on that property and its owner.
   const startProperty = new URLSearchParams(window.location.search).get("property") ?? "";
-  const [ownerPick, setOwner] = useState("");
+  const [ownerPick, setOwner] = useState(() => new URLSearchParams(window.location.search).get("owner") ?? "");
   const [property, setProperty] = useState(startProperty);
   const from = `${month}-01`;
   return (
