@@ -347,3 +347,25 @@ fieldset.checks .check{min-width:150px}
   .q-time{grid-column:2;text-align:left;flex-direction:row;gap:8px}
   .q-actions{grid-column:2;justify-content:flex-start}
 }
+
+/* Owner alerts: problem, plan, price */
+.alert-card.done{border-left-color:var(--line);background:#FBFAF7}
+.alert-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.alert-top h3{margin:0}
+.ppp{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:12px 0 0;font-size:.93rem}
+.ppp dt{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6C7C8D;margin-top:8px}
+.ppp dt:first-child{margin-top:0}
+.ppp dd{margin:0;white-space:pre-line;color:var(--ink)}
+@media(min-width:700px){.ppp{grid-template-columns:120px minmax(0,1fr);gap:8px 14px}.ppp dt{margin-top:3px}}
+.alert-thread{margin-top:10px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);font-size:.9rem;white-space:pre-line}
+.alert-tool{margin-top:10px;display:grid;gap:8px;justify-items:start}
+.alert-tool .field{width:100%}
+.alert-compose{display:grid;gap:20px}
+@media(min-width:1000px){.alert-compose{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+.email-preview{border:1px solid var(--line);border-radius:var(--r-md);padding:16px;background:#FBFAF7;font-size:.9rem;min-width:0;overflow-wrap:anywhere}
+.email-preview p{margin:0 0 10px;white-space:pre-line}
+.email-preview .btn-pill{display:inline-block;background:var(--amber);color:var(--ink);font-weight:700;padding:6px 14px;border-radius:999px;margin:6px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:none;border:none;font:inherit;font-size:.85rem;font-weight:600;color:#5F6D7A;padding:6px 14px;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.app .form .check{display:flex;gap:8px;align-items:center;font-size:.93rem;align-self:center}

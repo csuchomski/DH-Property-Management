@@ -1,4 +1,5 @@
 import { Approvals, WO_SELECT_BY_OWNER, type WorkOrderRow } from "../../../components/Approvals";
+import { ALERT_SELECT, AlertCard, type OwnerAlert } from "../../../components/OwnerAlerts";
 import OwnerUpdates from "../../../components/OwnerUpdates";
 import { useAuth } from "../../../lib/auth";
 import { useOwnerSelection } from "../../../components/OwnerPicker";
@@ -22,6 +23,19 @@ export default function OwnerOverview() {
             .eq("properties.owner_id", ownerId)
             .eq("status", "awaiting_approval")
             .order("opened_on")
+        : { data: [], error: null },
+    [ownerId],
+  );
+
+  const alerts = useQuery<OwnerAlert[]>(
+    async () =>
+      ownerId
+        ? await supabase
+            .from("owner_alerts")
+            .select(ALERT_SELECT)
+            .eq("owner_id", ownerId)
+            .in("status", ["awaiting", "question"])
+            .order("created_at")
         : { data: [], error: null },
     [ownerId],
   );
@@ -87,8 +101,13 @@ export default function OwnerOverview() {
 
           <div className="card">
             <h2>Waiting on your approval</h2>
-            <Loading error={approvals.error} />
-            {approvals.data && <Approvals items={approvals.data} onDone={approvals.reload} />}
+            <Loading error={approvals.error ?? alerts.error} />
+            {alerts.data?.map((a) => (
+              <AlertCard key={a.id} a={a} staff={profile?.role === "staff"} onDone={alerts.reload} />
+            ))}
+            {approvals.data && (approvals.data.length > 0 || !alerts.data?.length) && (
+              <Approvals items={approvals.data} onDone={approvals.reload} />
+            )}
           </div>
 
           <OwnerUpdates

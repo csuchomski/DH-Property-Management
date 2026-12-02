@@ -32,6 +32,8 @@ const StaffTrustBooks = lazy(() => import("./pages/portal/staff/StaffTrustBooks"
 const StaffSettings = lazy(() => import("./pages/portal/staff/StaffSettings"));
 const StaffVendors = lazy(() => import("./pages/portal/staff/StaffVendors"));
 const OwnerVendors = lazy(() => import("./pages/portal/owner/OwnerVendors"));
+const OwnerAlertsPage = lazy(() => import("./pages/portal/owner/OwnerAlerts"));
+const StaffAlerts = lazy(() => import("./pages/portal/staff/StaffAlerts"));
 const StaffTrust = lazy(() => import("./pages/portal/staff/StaffTrust"));
 const SampleReports = lazy(() => import("./pages/site/SampleReports"));
 const staff = () => import("./pages/portal/staff/StaffRecords");
@@ -80,6 +82,7 @@ export default function App() {
           <Route path="trust" element={<ByRole staff={<StaffTrust />} />} />
           <Route path="trust-books" element={<ByRole staff={<StaffTrustBooks />} />} />
           <Route path="settings" element={<ByRole staff={<StaffSettings />} />} />
+          <Route path="alerts" element={<ByRole owner={<OwnerAlertsPage />} staff={<StaffAlerts />} />} />
           <Route path="vendors" element={<ByRole owner={<OwnerVendors />} staff={<StaffVendors />} />} />
           <Route path="leases" element={<ByRole staff={<StaffLeases />} />} />
           <Route path="units" element={<ByRole staff={<StaffUnits />} />} />

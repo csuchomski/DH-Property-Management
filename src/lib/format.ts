@@ -22,6 +22,10 @@ export const shortDate = (d: string | null | undefined) =>
 export const fullDate = (d: string | null | undefined) =>
   d ? parseDate(d).toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "2-digit" }) : "—";
 
+// "Sat, Dec 5"
+export const dayDate = (d: string | null | undefined) =>
+  d ? parseDate(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "—";
+
 export const monthLabel = (ym: string) =>
   parseDate(`${ym}-01`).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 

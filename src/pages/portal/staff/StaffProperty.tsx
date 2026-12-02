@@ -1,5 +1,6 @@
 // One property, everything about it: owner, units and tenants, money, work orders, documents, vendors.
 import { useParams } from "react-router-dom";
+import { AlertsSection } from "../../../components/OwnerAlerts";
 import MapEmbed from "../../../components/MapEmbed";
 import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
@@ -389,6 +390,8 @@ export default function StaffProperty() {
           </div>
         )}
       </div>
+
+      <AlertsSection property={id} />
 
       <div className="card">
         <div className="card-head">

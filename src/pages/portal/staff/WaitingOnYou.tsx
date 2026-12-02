@@ -7,7 +7,7 @@ import { withBase } from "../../../lib/base";
 import { supabase } from "../../../lib/supabase";
 import { useQuery } from "../../../lib/useQuery";
 
-type Kind = "ack" | "stale" | "owner" | "lead" | "application" | "deposit";
+type Kind = "ack" | "stale" | "owner" | "lead" | "application" | "deposit" | "alert_question" | "alert_decision";
 
 interface Item {
   kind: Kind;
@@ -34,6 +34,8 @@ const LABEL: Record<Kind, string> = {
   lead: "New quote request",
   application: "New application",
   deposit: "Deposit statement due",
+  alert_question: "Owner asked a question",
+  alert_decision: "Owner decision pending",
 };
 
 // What one click does for each kind (all simple updates staff already has rights to).
@@ -42,6 +44,7 @@ const ACTION: Partial<Record<Kind, { label: string; run: (id: string) => Promise
   stale: { label: "Still on track", run: (id) => supabase.from("work_orders").update({ updated_at: new Date().toISOString() }).eq("id", id) },
   owner: { label: "I nudged them", run: (id) => supabase.from("work_orders").update({ updated_at: new Date().toISOString() }).eq("id", id) },
   lead: { label: "Mark contacted", run: (id) => supabase.from("quote_requests").update({ status: "contacted" }).eq("id", id) },
+  alert_decision: { label: "I nudged them", run: (id) => supabase.from("owner_alerts").update({ updated_at: new Date().toISOString() }).eq("id", id) },
   application: { label: "Start screening", run: (id) => supabase.from("rental_applications").update({ status: "screening" }).eq("id", id) },
 };
 
@@ -145,7 +148,7 @@ export default function WaitingOnYou() {
         </ul>
         <p className="muted" style={{ fontSize: ".82rem", marginTop: 10 }}>
           Targets: emergency requests acknowledged within 1 hour, others within 8; open repairs updated every 3 days (urgent:
-          daily); owners nudged after 2 days on a bid; leads answered within a day; deposit statements 21 days after move-out.
+          daily); owners nudged after 2 days on a bid or alert (or by its decide-by date); owner questions answered within a day; leads answered within a day; deposit statements 21 days after move-out.
           Acknowledging a tenant's request emails them that a person has it.
         </p>
       </div>

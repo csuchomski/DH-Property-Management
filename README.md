@@ -156,7 +156,7 @@ ledger keeps a balance for each owner (receipts minus disbursements on their pro
 The staff Today page opens with **Waiting on you**: everything that needs a response, red when late, yellow when
 due soon, green when on track, with one-click actions (Acknowledge, Still on track, I nudged them, Mark contacted,
 Start screening). Targets: emergency requests acknowledged within 1 hour, others within 8; open repairs updated
-every 3 days (urgent: daily); owners nudged after 2 days on a bid; leads answered within a day; deposit statements
+every 3 days (urgent: daily); owners nudged after 2 days on a bid or alert; owner questions answered within a day; leads answered within a day; deposit statements
 21 days after move-out. Acknowledging a tenant's request emails them that a person has it. Below the list: median
 first-response time and on-time share for maintenance and leads over 30 and 90 days (`staff_queue()`,
 `response_stats()`).
@@ -185,3 +185,16 @@ first-response time and on-time share for maintenance and leads over 30 and 90 d
   "Quiet week" when nothing happened.
 - Owners choose on their Overview; staff can change it on the owner page or Owners form, preview the summary and
   send it immediately. Sent one-off notices are recorded in `owner_notices` so nothing repeats.
+
+## Owner alerts (problem, plan, price)
+
+- Staff → **Owner alerts** (or **Send an alert** on an owner or property page): pick the owner and optionally a
+  property, unit and work order, then write the headline, the problem, the plan and the price. A live preview shows
+  the email. Untick "Needs their decision" for a heads-up.
+- Every owner gets it right away, whatever their update setting. Owners answer on **Decisions** (or their
+  Overview): approve, decline, or ask a question. A question emails staff and shows on Today; the staff answer is
+  emailed back with the alert and it returns to them for a decision. Staff can record an answer given by phone, or
+  withdraw an alert (the owner is told why).
+- Approving or declining an alert linked to a work order that's waiting on approval settles that bid too.
+- Open decisions and the week's heads-ups appear in the Monday summary; Today nudges staff after 2 days (or by the
+  decide-by date) and wants owner questions answered within a day (`owner_alerts`, `respond_owner_alert()`).

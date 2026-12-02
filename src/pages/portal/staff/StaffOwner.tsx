@@ -1,5 +1,6 @@
 // One owner, everything about them: contact and terms, properties, trust balance, money, work orders, vendors.
 import { useParams } from "react-router-dom";
+import { AlertsSection } from "../../../components/OwnerAlerts";
 import OwnerUpdates from "../../../components/OwnerUpdates";
 import { Loading, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
@@ -287,6 +288,8 @@ export default function StaffOwner() {
           </div>
         )}
       </div>
+
+      <AlertsSection owner={id} />
 
       <div className="card">
         <div className="card-head">

@@ -23,6 +23,7 @@ const NAV: Record<Role, NavGroup[]> = {
     {
       items: [
         { to: "/portal", label: "Overview" },
+        { to: "/portal/alerts", label: "Decisions" },
         { to: "/portal/statements", label: "Statements" },
         { to: "/portal/work-orders", label: "Maintenance" },
         { to: "/portal/documents", label: "Documents" },
@@ -48,6 +49,7 @@ const NAV: Record<Role, NavGroup[]> = {
       items: [
         { to: "/portal/requests", label: "Leads" },
         { to: "/portal/work-orders", label: "Work orders" },
+        { to: "/portal/alerts", label: "Owner alerts" },
         { to: "/portal/vendors", label: "Vendors" },
         { to: "/portal/move-outs", label: "Move-outs" },
         { to: "/portal/documents", label: "Documents" },
