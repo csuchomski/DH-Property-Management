@@ -5,6 +5,7 @@ import { fullDate, money, shortDate, todayISO } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
 import { useQuery } from "../../../lib/useQuery";
 import WaitingOnYou from "./WaitingOnYou";
+import { SERVICE_LABEL } from "../../../lib/leads";
 
 interface Lead {
   id: string;
@@ -138,7 +139,7 @@ export default function StaffToday() {
               {d.quotes.length + d.apps.length === 0 && <p className="muted">No new leads.</p>}
               {d.quotes.map((q) => (
                 <p key={q.id} style={{ padding: "6px 0", fontSize: ".93rem" }}>
-                  <b>{q.name}</b> — quote, {q.unit_count ?? "?"} units ({q.service === "leasing" ? "leasing only" : "full"}) &middot;{" "}
+                  <b>{q.name}</b> — {q.service === "full" || q.service === "leasing" ? <>quote, {q.unit_count ?? "?"} units ({q.service === "leasing" ? "leasing only" : "full"})</> : <>contact form ({(SERVICE_LABEL[q.service ?? ""] ?? "message").toLowerCase()})</>} &middot;{" "}
                   <span className="muted">{shortDate(q.created_at)}</span>
                 </p>
               ))}

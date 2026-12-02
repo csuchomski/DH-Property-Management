@@ -10,6 +10,8 @@ const NAV = [
   { href: "/owners", label: "For owners" },
   { href: "/tenants", label: "For tenants" },
   { href: "/rentals", label: "Rentals" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function SiteLayout() {
@@ -87,7 +89,8 @@ export default function SiteLayout() {
             <div>
               <h4>Company</h4>
               <ul>
-                <li><a href={withBase("/#quote")}>Contact</a></li>
+                <li><a href={withBase("/about")}>About us</a></li>
+                <li><a href={withBase("/contact")}>Contact</a></li>
                 <li><a href={withBase("/#area")}>Service area</a></li>
                 <li><a href={withBase("/owners#switching")}>Switching managers</a></li>
                 <li><a href={withBase("/#quote")}>Refer an owner</a></li>

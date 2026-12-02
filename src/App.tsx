@@ -38,6 +38,8 @@ const Messages = lazy(() => import("./pages/portal/Messages"));
 const StaffCalendar = lazy(() => import("./pages/portal/staff/StaffCalendar"));
 const StaffTrust = lazy(() => import("./pages/portal/staff/StaffTrust"));
 const SampleReports = lazy(() => import("./pages/site/SampleReports"));
+const About = lazy(() => import("./pages/site/About"));
+const Contact = lazy(() => import("./pages/site/Contact"));
 const staff = () => import("./pages/portal/staff/StaffRecords");
 const StaffAccounts = lazy(() => import("./pages/portal/staff/StaffAccounts"));
 const OwnerProperties = lazy(() => import("./pages/portal/owner/OwnerProperties"));
@@ -73,6 +75,8 @@ export default function App() {
           <Route path="tenants" element={<Tenants />} />
           <Route path="rentals" element={<Rentals />} />
           <Route path="sample-reports" element={<SampleReports />} />
+          <Route path="about" element={<About />} />
+          <Route path="contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="portal" element={<PortalLayout />}>

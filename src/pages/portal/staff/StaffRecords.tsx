@@ -19,6 +19,7 @@ import {
 import { useQuery } from "../../../lib/useQuery";
 import { useRefs, type Refs } from "./useRefs";
 import { COUNTIES } from "../../../lib/vendors";
+import { SERVICE_LABEL } from "../../../lib/leads";
 
 const opts = (xs: readonly string[], labels?: Record<string, string>): Option[] =>
   xs.map((x) => ({ value: x, label: labels?.[x] ?? x }));
@@ -747,10 +748,10 @@ export function StaffLeads() {
     <WithRefs>
       {(refs) => (
         <>
-          <Head title="Leads" sub="Quote requests from owners and rental applications from the website." />
+          <Head title="Leads" sub="Quote requests and Contact page messages, plus rental applications from the website." />
           <ResourceTable
             table="quote_requests"
-            title="Quote requests"
+            title="Quotes and messages"
             canCreate={false}
             order={[{ column: "created_at", ascending: false }]}
             columns={[
@@ -767,7 +768,7 @@ export function StaffLeads() {
                   </>
                 ),
               },
-              { key: "service", label: "Service", form: false, render: (r) => (r.service === "leasing" ? "Leasing only" : "Full") },
+              { key: "service", label: "Type", form: false, render: (r) => SERVICE_LABEL[String(r.service)] ?? String(r.service) },
               { key: "unit_count", label: "Units", type: "number", form: false },
               {
                 key: "addresses",
