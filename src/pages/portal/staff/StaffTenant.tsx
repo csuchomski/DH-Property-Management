@@ -7,6 +7,7 @@ import { acct, fullDate, money, shortDate } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
 import { CATEGORY_LABEL, LEASE_STATUS_LABEL, type Lease, type WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
+import { useStickyHead } from "../../../lib/useStickyHead";
 
 type LeaseFull = Omit<Lease, "lease_tenants"> & {
   units: {
@@ -111,6 +112,7 @@ export default function StaffTenant() {
   }, [id]);
 
   const d = data.data;
+  const head = useStickyHead();
   if (!d) return <Loading error={data.error} loading={data.loading} />;
   const t = d.tenant;
   const current = d.leases.filter((l) => l.status !== "ended");
@@ -123,7 +125,7 @@ export default function StaffTenant() {
 
   return (
     <>
-      <div className="page-head">
+      <div ref={head.ref} className={head.className}>
         <div>
           <p className="crumbs">
             <a href={withBase("/portal/tenants")}>Tenants</a> /

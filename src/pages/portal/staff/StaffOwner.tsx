@@ -13,6 +13,7 @@ import { supabase } from "../../../lib/supabase";
 import { CATEGORY_LABEL, isExpense, isIncome, type Lease, type Owner, type Property, type Unit, type WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 import { tradeLabel, type Trade, type VendorPreference } from "../../../lib/vendors";
+import { useStickyHead } from "../../../lib/useStickyHead";
 
 type LeaseT = Omit<Lease, "lease_tenants"> & { lease_tenants: { tenants: { id: string; full_name: string } | null }[] };
 type PropertyFull = Property & { units: (Unit & { leases: LeaseT[] })[] };
@@ -105,6 +106,7 @@ export default function StaffOwner() {
   }, [id]);
 
   const d = data.data;
+  const head = useStickyHead();
   if (!d) return <Loading error={data.error} loading={data.loading} />;
   const o = d.owner;
   const units = d.properties.flatMap((p) => p.units);
@@ -122,7 +124,7 @@ export default function StaffOwner() {
 
   return (
     <>
-      <div className="page-head">
+      <div ref={head.ref} className={head.className}>
         <div>
           <p className="crumbs">
             <a href={withBase("/portal/owners")}>Owners</a> /

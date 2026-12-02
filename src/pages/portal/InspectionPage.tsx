@@ -16,6 +16,7 @@ import {
 } from "../../lib/inspections";
 import { supabase } from "../../lib/supabase";
 import { useQuery } from "../../lib/useQuery";
+import { useStickyHead } from "../../lib/useStickyHead";
 
 type Full = Inspection & {
   units: { id: string; label: string; properties: { id: string; address: string; city: string; owners: { id: string; name: string } | null } | null } | null;
@@ -45,6 +46,7 @@ export default function InspectionPage() {
 }
 
 function View({ d, staff, reload }: { d: Data; staff: boolean; reload: () => void }) {
+  const pinned = useStickyHead();
   const i = d.insp;
   const p = i.units?.properties;
   const place = `${p?.address ?? ""}${i.units?.label ? ` — Unit ${i.units.label}` : ""}`;
@@ -120,7 +122,7 @@ function View({ d, staff, reload }: { d: Data; staff: boolean; reload: () => voi
 
   return (
     <div className="inspection">
-      <div className="page-head">
+      <div ref={pinned.ref} className={pinned.className}>
         <div>
           <p className="crumbs">
             {p && <a href={withBase(`/portal/properties/${p.id}`)}>{p.address}</a>}

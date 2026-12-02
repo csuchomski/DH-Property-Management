@@ -12,6 +12,7 @@ import { currentLease, tenantNames } from "../../../lib/portfolio";
 import { supabase } from "../../../lib/supabase";
 import type { Lease, Unit, WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
+import { useStickyHead } from "../../../lib/useStickyHead";
 
 type L = Lease & { lease_tenants: { tenants: { id: string; full_name: string } | null }[] };
 type U = Unit & { leases: L[] };
@@ -44,6 +45,7 @@ export default function OwnerProperty() {
     return { data: { p: p.data as unknown as Prop, wos: (w.data ?? []) as WorkOrder[], docs: (d.data ?? []) as DocumentRow[] }, error: null };
   }, [id]);
 
+  const head = useStickyHead();
   if (!data.data) return <Loading error={data.error} loading={data.loading} />;
   const { p, wos, docs } = data.data;
   const units = [...p.units].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
@@ -54,7 +56,7 @@ export default function OwnerProperty() {
 
   return (
     <>
-      <div className="page-head">
+      <div ref={head.ref} className={head.className}>
         <div>
           <p className="crumbs">
             <a href={withBase("/portal/properties")}>Properties</a> /

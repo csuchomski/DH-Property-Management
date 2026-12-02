@@ -15,6 +15,7 @@ import { supabase } from "../../../lib/supabase";
 import { CATEGORY_LABEL, isExpense, isIncome, type Lease, type Owner, type Property, type Unit, type WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 import { tradeLabel, type Trade, type VendorPreference } from "../../../lib/vendors";
+import { useStickyHead } from "../../../lib/useStickyHead";
 
 type TenantLite = { id: string; full_name: string; email: string | null; phone: string | null };
 type LeaseFull = Omit<Lease, "lease_tenants"> & { lease_tenants: { tenants: TenantLite | null }[] };
@@ -117,6 +118,7 @@ export default function StaffProperty() {
 
   const d = data.data;
   const [docUnit, setDocUnit] = useState("");
+  const head = useStickyHead();
   if (!d) return <Loading error={data.error} loading={data.loading} />;
   const p = d.property;
   const units = [...p.units].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
@@ -147,7 +149,7 @@ export default function StaffProperty() {
 
   return (
     <>
-      <div className="page-head">
+      <div ref={head.ref} className={head.className}>
         <div>
           <p className="crumbs">
             <a href={withBase("/portal/properties")}>Properties</a> /

@@ -588,3 +588,20 @@ button.photo{border:none;padding:0;cursor:pointer;font:inherit}
 @media(max-width:700px){.insp-item{grid-template-columns:minmax(0,1fr) auto}.insp-item .insp-cond{grid-column:1/-1;justify-self:start}.insp-item .insp-note{grid-column:1/2}}
 @media print{.no-print,.app-nav,.side-nav,.app-top,.menu-btn{display:none !important}.inspection .card{break-inside:avoid-page;box-shadow:none}.insp-photos{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){.app .inspection .insp-item:not(:has(.insp-cond)){grid-template-columns:minmax(0,1fr) auto}.insp-note-text{grid-column:1/-1}}
+
+/* Pinned page headers on detail pages */
+.page-head.sticky-head{position:sticky;top:-1px;z-index:20;background:var(--paper);margin-left:-12px;margin-right:-12px;padding:8px 12px;transition:padding .15s}
+.app-side .page-head.sticky-head{top:60px}
+.page-head.sticky-head.stuck{padding-top:8px;padding-bottom:8px;box-shadow:0 6px 12px -10px rgba(16,27,43,.35);border-bottom:1px solid var(--line);align-items:center}
+.page-head.sticky-head.stuck .crumbs{display:none}
+.page-head.sticky-head.stuck h1{font-size:1.35rem;margin:0}
+.page-head.sticky-head.stuck .sub{font-size:.85rem;margin-top:2px}
+.page-head.sticky-head.stuck .controls .btn{padding:6px 12px;font-size:.82rem}
+.page-head.sticky-head.stuck .controls .field > span{display:none}
+@media(max-width:700px){
+  .page-head.sticky-head.stuck .controls{display:none}
+  .page-head.sticky-head.stuck .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 40px)}
+  .page-head.sticky-head.stuck h1{font-size:1.15rem}
+}
+@media print{.page-head.sticky-head{position:static;box-shadow:none;border:none}}
+@media(max-width:700px){.page-head.sticky-head{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}}

@@ -13,6 +13,7 @@ import { supabase } from "../../../lib/supabase";
 import { CATEGORY_LABEL, LEASE_STATUS_LABEL, type LeaseStatus, type Transaction } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 import { useRefs } from "./useRefs";
+import { useStickyHead } from "../../../lib/useStickyHead";
 
 interface TenantInfo {
   id: string;
@@ -92,6 +93,7 @@ export default function StaffLease() {
 }
 
 function LeaseView({ d, reload }: { d: Data; reload: () => void }) {
+  const head = useStickyHead();
   const l = d.lease;
   const u = l.units;
   const p = u?.properties;
@@ -125,7 +127,7 @@ function LeaseView({ d, reload }: { d: Data; reload: () => void }) {
 
   return (
     <>
-      <div className="page-head">
+      <div ref={head.ref} className={head.className}>
         <div>
           <p className="crumbs">
             <a href={withBase("/portal/leases")}>Leases</a> /

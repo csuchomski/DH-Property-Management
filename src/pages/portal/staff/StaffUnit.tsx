@@ -15,6 +15,7 @@ import { useQuery } from "../../../lib/useQuery";
 import { LeasingLog } from "../../../components/HeadsUp";
 import { InspectionsCard } from "../../../components/InspectionsCard";
 import { rentFlag } from "../../../components/MarketRent";
+import { useStickyHead } from "../../../lib/useStickyHead";
 
 type TenantLite = { id: string; full_name: string; email: string | null; phone: string | null };
 type LeaseFull = Omit<Lease, "lease_tenants"> & { lease_tenants: { tenants: TenantLite | null }[] };
@@ -235,6 +236,7 @@ export default function StaffUnit() {
 }
 
 function UnitView({ d, reload }: { d: Data; reload: () => void }) {
+  const head = useStickyHead();
   const u = d.unit;
   const p = u.properties;
   const [f, setF] = useState<Form>(() => toForm(u));
@@ -312,7 +314,7 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
 
   return (
     <>
-      <div className="page-head">
+      <div ref={head.ref} className={head.className}>
         <div>
           <p className="crumbs">
             <a href={withBase("/portal/properties")}>Properties</a> /{" "}
