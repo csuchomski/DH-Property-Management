@@ -9,17 +9,17 @@ export const NOTIFY_OPTIONS: { value: NotifyMode; label: string; detail: string 
   {
     value: "all",
     label: "Everything as it happens",
-    detail: "An email when a repair is opened, scheduled and finished, when rent is late, when we pay you, and a Monday summary.",
+    detail: "An email when a repair is opened, scheduled and finished, when rent is late, when a lease is 90 days from ending, when we pay you, and a Monday summary.",
   },
   {
     value: "weekly",
     label: "A weekly summary",
-    detail: "Approvals, payouts and statements right away; everything else in one email on Monday morning.",
+    detail: "Decisions, payouts, statements and freeze alerts right away; everything else in one email on Monday morning.",
   },
   {
     value: "decisions",
     label: "Only what needs me",
-    detail: "Bids to approve, payouts and your monthly statement. No Monday summary.",
+    detail: "Decisions, payouts and your monthly statement, plus a short Monday update while a unit is for rent. No Monday summary.",
   },
 ];
 

@@ -211,3 +211,27 @@ first-response time and on-time share for maintenance and leads over 30 and 90 d
   appears with the other response numbers. Owners and tenants can send at most 20 messages an hour.
 - Owners and tenants only write through `start_thread()` / `post_message()`; they can read only their own
   conversations (`message_threads`, `messages`).
+
+## Heads-up calendar
+
+- Staff **Calendar** (sidebar, under Messages): lease ends, renewal conversations (60 days before), move-outs,
+  deposit statement deadlines, renters insurance and vendor insurance expiring, units coming available, owner
+  decisions due and hard freezes at vacant units, week by week, with the 7-day forecast lows. Owners see their own
+  items under **Coming up** on their Overview; staff see it on each owner page.
+- A daily job (about 8:20am Central, `daily_heads_up()`) sends: owners on "Everything" a note 90 days before a
+  lease ends; tenants a reminder 14 days before their renters insurance expires (staff are told if it lapses);
+  staff a note 30 days before a vendor's insurance expires and 5 days before a deposit statement is due; and, when
+  the forecast low within 3 days is at or below 20°F while a unit is vacant, owners on "Everything" or "Weekly" an
+  email saying what's being done, plus a checklist for staff. Each goes once (`owner_notices`).
+- Weather comes from Open-Meteo (free, no key) for one point covering the portfolio, fetched daily at about 8:05am
+  Central through pg_net. Change `weather_lat`, `weather_lon` or `freeze_alert_f` in `app_settings`.
+
+## Vacancy updates
+
+- On a listed unit's page, **Leasing activity** logs inquiries, showings and no-shows in one click (with an
+  optional note and date). Website applications for the unit count on their own. Listing a unit starts its
+  days-on-market count (`units.listed_on`).
+- Owners see each listed unit's days on market and this week's inquiries, showings and applications under
+  **Leasing** on their Overview and in the Monday summary. Owners on "Only what needs me" get the same lines as a
+  short Monday email. After three weeks with no application the line says a price or marketing recommendation is
+  coming.

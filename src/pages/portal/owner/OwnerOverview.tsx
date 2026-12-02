@@ -1,5 +1,6 @@
 import { Approvals, WO_SELECT_BY_OWNER, type WorkOrderRow } from "../../../components/Approvals";
 import { ALERT_SELECT, AlertCard, type OwnerAlert } from "../../../components/OwnerAlerts";
+import { ComingUp, LeasingCard } from "../../../components/HeadsUp";
 import OwnerUpdates from "../../../components/OwnerUpdates";
 import { useAuth } from "../../../lib/auth";
 import { useOwnerSelection } from "../../../components/OwnerPicker";
@@ -108,6 +109,11 @@ export default function OwnerOverview() {
             {approvals.data && (approvals.data.length > 0 || !alerts.data?.length) && (
               <Approvals items={approvals.data} onDone={approvals.reload} />
             )}
+          </div>
+
+          <div className="split">
+            <ComingUp owner={p.owner.id} staff={profile?.role === "staff"} />
+            <LeasingCard owner={p.owner.id} staff={profile?.role === "staff"} />
           </div>
 
           <OwnerUpdates

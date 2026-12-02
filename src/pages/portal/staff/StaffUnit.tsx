@@ -11,6 +11,7 @@ import { SITE } from "../../../lib/site";
 import { supabase } from "../../../lib/supabase";
 import type { Lease, UnitStatus, WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
+import { LeasingLog } from "../../../components/HeadsUp";
 
 type TenantLite = { id: string; full_name: string; email: string | null; phone: string | null };
 type LeaseFull = Omit<Lease, "lease_tenants"> & { lease_tenants: { tenants: TenantLite | null }[] };
@@ -532,6 +533,8 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
           )}
         </div>
       </div>
+
+      <LeasingLog unitId={u.id} listed={u.status === "listed"} />
 
       <div className="card">
         <div className="card-head">
