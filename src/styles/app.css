@@ -264,3 +264,18 @@ fieldset.checks .check{min-width:150px}
 .history-loose{font-size:.9rem;background:#FDF6E7;border-radius:var(--r-sm);padding:10px 12px}
 .history-loose p{margin:0 0 4px}
 .vendor-results:has(.vendor-history){grid-template-columns:1fr}
+
+/* Trust books & reconciliation parties */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:none;border-bottom:3px solid transparent;font:inherit;font-weight:600;color:#5F6D7A;padding:9px 12px;cursor:pointer}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--amber)}
+.book h2{margin-bottom:4px}
+.book-note{font-size:.88rem;margin:4px 0 10px}
+.tbl .sm,.sm{font-size:.8rem}
+.parties{margin-top:12px}
+.parties h4{font-size:.9rem;margin:0 0 6px}
+.party-tbl{font-size:.88rem}
+.party-tbl td{padding:5px 8px}
+.parties-saved{margin-top:4px;font-size:.85rem}
+.parties-saved summary{cursor:pointer;color:var(--pine);font-weight:600}
+@media print{.tabs{display:none}.book{break-inside:auto}}

@@ -6,6 +6,7 @@ import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../component
 import { fullDate, money, nextMonth, pct, shortDate, todayISO } from "../../../lib/format";
 import type { DocumentRow } from "../../../lib/documents";
 import { supabase } from "../../../lib/supabase";
+import { withBase } from "../../../lib/base";
 import {
   CATEGORY_LABEL,
   DISBURSEMENT_CATEGORIES,
@@ -338,6 +339,8 @@ function deriveLocation(refs: Refs, v: Record<string, unknown>) {
 
 export function StaffTransactions() {
   const [month, setMonth] = useState(todayISO().slice(0, 7));
+  const [owner, setOwner] = useState("");
+  const [property, setProperty] = useState("");
   const from = `${month}-01`;
   return (
     <WithRefs>
@@ -348,24 +351,51 @@ export function StaffTransactions() {
               <h1>Ledger</h1>
               <p className="sub">
                 Rent and fees received, and money paid out on owners' behalf. Statements and tax summaries are built
-                from these rows.
+                from these rows. For each owner's ledger with running balances, see{" "}
+                <a href={withBase("/portal/trust-books?tab=ledgers")}>Trust books</a>.
               </p>
             </div>
             <div className="controls">
+              <label className="field">
+                <span>Owner</span>
+                <select
+                  value={owner}
+                  onChange={(e) => {
+                    setOwner(e.target.value);
+                    setProperty("");
+                  }}
+                >
+                  <option value="">All owners</option>
+                  {refs.owners.map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>Property</span>
+                <select value={property} onChange={(e) => setProperty(e.target.value)}>
+                  <option value="">All properties</option>
+                  {refs.properties
+                    .filter((p) => !owner || refs.propertyOwner.get(p.value) === owner)
+                    .map((p) => (
+                      <option key={p.value} value={p.value}>{p.label}</option>
+                    ))}
+                </select>
+              </label>
               <label className="field">
                 <span>Month</span>
                 <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
               </label>
             </div>
           </div>
-          <MonthLedger refs={refs} from={from} month={month} />
+          <MonthLedger refs={refs} from={from} month={month} owner={owner} property={property} />
         </>
       )}
     </WithRefs>
   );
 }
 
-function MonthLedger({ refs, from, month }: { refs: Refs; from: string; month: string }) {
+function MonthLedger({ refs, from, month, owner, property }: { refs: Refs; from: string; month: string; owner: string; property: string }) {
   const unitLabel = new Map(refs.units.map((o) => [o.value, o.label]));
   const propLabel = new Map(refs.properties.map((o) => [o.value, o.label]));
   const columns: Column[] = [
@@ -402,21 +432,29 @@ function MonthLedger({ refs, from, month }: { refs: Refs; from: string; month: s
       createLabel="Record a transaction"
       order={[{ column: "txn_date" }, { column: "created_at" }]}
       range={{ column: "txn_date", from, to: nextMonth(month) }}
+      select={owner && !property ? "*, properties!inner(owner_id)" : "*"}
+      eq={property ? { property_id: property } : owner ? { "properties.owner_id": owner } : undefined}
       columns={columns}
       transform={(v) => {
         const out = deriveLocation(refs, v);
         out.kind = (RECEIPT_CATEGORIES as readonly string[]).includes(out.category as string) ? "receipt" : "disbursement";
         return out;
       }}
-      intro={<MonthFilterNote from={from} />}
+      intro={
+        <MonthFilterNote
+          from={from}
+          who={property ? refs.properties.find((p) => p.value === property)?.label : owner ? refs.owners.find((o) => o.value === owner)?.label : undefined}
+        />
+      }
     />
   );
 }
 
-function MonthFilterNote({ from }: { from: string }) {
+function MonthFilterNote({ from, who }: { from: string; who?: string }) {
   return (
     <p className="muted" style={{ fontSize: ".85rem", marginBottom: 10 }}>
-      Showing {new Date(`${from}T00:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" })}.
+      Showing {new Date(`${from}T00:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+      {who ? ` · ${who}` : " · all owners"}.
     </p>
   );
 }

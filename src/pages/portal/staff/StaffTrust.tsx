@@ -4,6 +4,7 @@ import { FormMessage } from "../../../components/Forms";
 import { Loading } from "../../../components/Status";
 import { acct, money, monthLabel, nextMonth, shortDate, todayISO } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
+import { loadDepositParties, loadOwnerParties, type Party } from "../../../lib/trustBooks";
 import { useQuery } from "../../../lib/useQuery";
 
 interface OwnerBalance {
@@ -32,6 +33,7 @@ interface Reconciliation {
   owner_total: number | null;
   difference: number;
   note: string | null;
+  parties: Party[] | null;
   created_at: string;
 }
 
@@ -188,6 +190,8 @@ function Reconcile() {
     async () => supabase.from("trust_reconciliations").select("*").order("period_end", { ascending: false }).order("account").limit(48),
     [],
   );
+  const ownerParties = useQuery(() => loadOwnerParties(periodEnd), [periodEnd]);
+  const depositParties = useQuery(loadDepositParties, []);
   const saved = (account: string) => history.data?.find((r) => r.account === account && r.period_end === periodEnd);
   const b = book.data?.[0];
 
@@ -210,7 +214,10 @@ function Reconcile() {
         outstanding checks), the ledger, and the sum of the owner ledgers. Enter the bank balance from the statement and
         save it as the record for {monthLabel(month)}.
       </p>
-      <Loading error={book.error ?? history.error} loading={book.loading && !book.data} />
+      <Loading
+        error={book.error ?? history.error ?? ownerParties.error ?? depositParties.error}
+        loading={book.loading && !book.data}
+      />
       {b && (
         <>
           {b.owners_below_zero > 0 && (
@@ -227,6 +234,8 @@ function Reconcile() {
               periodEnd={periodEnd}
               book={Number(b.rent_book)}
               ownerTotal={Number(b.owner_total)}
+              parties={ownerParties.data ?? []}
+              partyLabel="Held for each owner"
               existing={saved("rent")}
               onSaved={history.reload}
             />
@@ -236,6 +245,8 @@ function Reconcile() {
               title="Security deposit trust account"
               periodEnd={periodEnd}
               book={Number(b.deposits_held)}
+              parties={depositParties.data ?? []}
+              partyLabel="Deposit held for each tenant"
               existing={saved("deposits")}
               onSaved={history.reload}
               bookNote="Deposits on current leases, plus ended leases whose deposit statement hasn't gone out. Reflects lease status today."
@@ -271,7 +282,17 @@ function Reconcile() {
                     <td data-label="Difference" className={Number(r.difference) === 0 ? "n" : "n neg"}>
                       <div className="cell">{Number(r.difference) === 0 ? "Balanced" : acct(Number(r.difference))}</div>
                     </td>
-                    <td data-label="Note"><div className="cell">{r.note ?? ""}</div></td>
+                    <td data-label="Note">
+                      <div className="cell">
+                        {r.note ?? ""}
+                        {!!r.parties?.length && (
+                          <details className="parties-saved">
+                            <summary>{r.parties.length} {r.account === "rent" ? "owners" : "deposits"} as saved</summary>
+                            <PartyList parties={r.parties} />
+                          </details>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -291,6 +312,8 @@ function AccountRecon(props: {
   ownerTotal?: number;
   existing?: Reconciliation;
   bookNote?: string;
+  parties: Party[];
+  partyLabel: string;
   onSaved: () => void;
 }) {
   const { existing } = props;
@@ -318,6 +341,7 @@ function AccountRecon(props: {
         adjustments: Number(adj || 0),
         book_balance: props.book,
         owner_total: props.ownerTotal ?? null,
+        parties: props.parties,
         note: note.trim() || null,
       },
       { onConflict: "account,period_end" },
@@ -370,6 +394,19 @@ function AccountRecon(props: {
         </dd>
       </dl>
       {props.bookNote && <p className="muted" style={{ fontSize: ".8rem" }}>{props.bookNote}</p>}
+      <div className="parties">
+        <h4>{props.partyLabel}</h4>
+        {props.parties.length ? <PartyList parties={props.parties} /> : <p className="muted">None.</p>}
+        {(() => {
+          const sum = cents(props.parties.reduce((a, p) => a + p.amount, 0));
+          return sum === cents(props.book) ? null : (
+            <p className="form-msg err" style={{ marginTop: 6 }}>
+              These add up to {money(sum)}, not the book balance of {money(props.book)}.
+            </p>
+          );
+        })()}
+        <p className="muted" style={{ fontSize: ".8rem" }}>Saved with the record, as the rules require.</p>
+      </div>
       <label className="field">
         <span>Note (optional)</span>
         <input value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} placeholder="Check 1043 outstanding" />
@@ -381,5 +418,28 @@ function AccountRecon(props: {
         </button>
       </div>
     </form>
+  );
+}
+
+function PartyList({ parties }: { parties: Party[] }) {
+  const total = parties.reduce((a, p) => a + p.amount, 0);
+  return (
+    <table className="tbl party-tbl">
+      <tbody>
+        {parties.map((p, i) => (
+          <tr key={i}>
+            <td>
+              {p.name}
+              {p.detail && <div className="muted sm">{p.detail}</div>}
+            </td>
+            <td className={p.amount < 0 ? "n neg" : "n"}>{acct(p.amount)}</td>
+          </tr>
+        ))}
+        <tr className="total">
+          <td>Total</td>
+          <td className="n">{acct(cents(total))}</td>
+        </tr>
+      </tbody>
+    </table>
   );
 }

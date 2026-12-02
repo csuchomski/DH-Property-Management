@@ -129,3 +129,9 @@ ledger keeps a balance for each owner (receipts minus disbursements on their pro
 - **Vendor history**: each vendor card has a History view with every ledger entry linked to that vendor and totals by
   year. In the Ledger, pick the vendor from your list (or type a payee that exactly matches a vendor's name) and the
   entry is linked automatically; History also lists near-matches (e.g. "… LLC") with a one-click Link.
+- **Trust books** (Money → Trust books): the rent trust account's journal with running balance, a ledger for each
+  owner (opening balance, entries, running and closing balance), and the month-end trial balance checked against the
+  book balance and that month's saved reconciliation. Each prints.
+- **Reconciliations** save and print the amount held for every owner (rent account) and every tenant's deposit
+  (deposit account) on the reconciliation date.
+- The **Ledger** can be filtered by owner and property as well as month.

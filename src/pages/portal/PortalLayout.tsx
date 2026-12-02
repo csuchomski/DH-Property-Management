@@ -58,6 +58,7 @@ const NAV: Record<Role, NavGroup[]> = {
       items: [
         { to: "/portal/transactions", label: "Ledger" },
         { to: "/portal/trust", label: "Trust" },
+        { to: "/portal/trust-books", label: "Trust books" },
         { to: "/portal/statements", label: "Owner statements" },
         { to: "/portal/tax", label: "Tax summary" },
       ],

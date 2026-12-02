@@ -22,6 +22,7 @@ export interface Refs {
   leases: Option[];
   vendors: Option[];
   unitProperty: Map<string, string>;
+  propertyOwner: Map<string, string>;
   leaseUnit: Map<string, string>;
 }
 
@@ -30,7 +31,7 @@ export function useRefs() {
   return useQuery<Refs>(async () => {
     const [owners, properties, units, tenants, leases, vendors] = await Promise.all([
       supabase.from("owners").select("id, name").order("name"),
-      supabase.from("properties").select("id, address, city").order("address"),
+      supabase.from("properties").select("id, address, city, owner_id").order("address"),
       supabase.from("units").select("id, label, property_id, properties(address)"),
       supabase.from("tenants").select("id, full_name").order("full_name"),
       supabase
@@ -59,6 +60,7 @@ export function useRefs() {
           }${l.status === "ended" ? " (ended)" : ""}`,
         })),
         vendors: (vendors.data ?? []).map((v) => ({ value: v.id, label: v.active ? v.name : `${v.name} (not using)` })),
+        propertyOwner: new Map((properties.data ?? []).map((p) => [p.id, p.owner_id])),
         unitProperty: new Map(unitRows.map((u) => [u.id, u.property_id])),
         leaseUnit: new Map(leaseRows.map((l) => [l.id, l.unit_id])),
       },
