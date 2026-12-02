@@ -164,7 +164,7 @@ function Payouts() {
                         min="0"
                         aria-label={`Payout for ${b.owner_name}`}
                         style={{ width: 110 }}
-                        value={amounts[b.owner_id] ?? String(cents(Number(b.available)))}
+                        value={amounts[b.owner_id] ?? cents(Number(b.available)).toFixed(2)}
                         onChange={(e) => setAmounts((a) => ({ ...a, [b.owner_id]: e.target.value }))}
                       />
                       <button className="btn btn-primary btn-xs" disabled={busy !== null} onClick={() => void pay(b)}>

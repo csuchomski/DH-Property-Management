@@ -196,10 +196,13 @@
 .tbl.rt .cell{min-width:0}
 
 /* Trust reconciliation */
-.recon-grid{display:grid;gap:16px;margin-top:14px}
-@media(min-width:900px){.recon-grid{grid-template-columns:1fr 1fr}}
-.recon{border:1px solid var(--line);border-radius:var(--r-md);padding:16px;background:#FBFAF7}
-.recon .kv{align-items:center}
+.recon-grid{display:grid;gap:16px;margin-top:14px;align-items:start}
+@media(min-width:900px){.recon-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.recon{border:1px solid var(--line);border-radius:var(--r-md);padding:16px;background:#FBFAF7;align-content:start;min-width:0;margin-top:0}
+.recon{grid-template-columns:minmax(0,1fr)}
+.recon .kv{align-items:center;grid-template-columns:minmax(110px,max-content) minmax(0,1fr)}
+.recon .kv dt{white-space:normal}
+@media(max-width:600px){.recon .kv{grid-template-columns:minmax(0,1fr);gap:2px 0}.recon .kv dd{margin-bottom:8px}}
 .recon .kv input{width:100%;max-width:160px}
 .recon .kv dd{font-variant-numeric:tabular-nums}
 @media print{
@@ -274,7 +277,8 @@ fieldset.checks .check{min-width:150px}
 .tbl .sm,.sm{font-size:.8rem}
 .parties{margin-top:12px}
 .parties h4{font-size:.9rem;margin:0 0 6px}
-.party-tbl{font-size:.88rem}
+.party-tbl{font-size:.88rem;min-width:0;width:100%}
+.party-tbl td:first-child{white-space:normal;overflow-wrap:anywhere}
 .party-tbl td{padding:5px 8px}
 .parties-saved{margin-top:4px;font-size:.85rem}
 .parties-saved summary{cursor:pointer;color:var(--pine);font-weight:600}
