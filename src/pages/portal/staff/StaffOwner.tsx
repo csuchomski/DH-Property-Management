@@ -1,6 +1,7 @@
 // One owner, everything about them: contact and terms, properties, trust balance, money, work orders, vendors.
 import { useParams } from "react-router-dom";
 import { AlertsSection } from "../../../components/OwnerAlerts";
+import { MarketRentCheck, economics } from "../../../components/MarketRent";
 import { ComingUp, LeasingCard } from "../../../components/HeadsUp";
 import OwnerUpdates from "../../../components/OwnerUpdates";
 import { Loading, WorkOrderTag } from "../../../components/Status";
@@ -106,6 +107,7 @@ export default function StaffOwner() {
   const o = d.owner;
   const units = d.properties.flatMap((p) => p.units);
   const leased = units.map(currentLease).filter((l): l is LeaseT => !!l);
+  const econ = economics(d.properties.flatMap((p) => p.units.map((u) => ({ unit: u, place: `${p.address}${u.label ? ` — ${u.label}` : ""}`, rent: currentLease(u)?.rent ?? null }))));
   const rent = leased.reduce((s, l) => s + Number(l.rent), 0);
   const income = d.txns.filter((t) => isIncome(t.category)).reduce((s, t) => s + Number(t.amount), 0);
   const expenses = d.txns.filter((t) => isExpense(t.category)).reduce((s, t) => s + Number(t.amount), 0);
@@ -167,6 +169,7 @@ export default function StaffOwner() {
           </small>
         </div>
       </div>
+      <MarketRentCheck e={econ} />
 
       <div className="detail-grid">
         <div className="card">

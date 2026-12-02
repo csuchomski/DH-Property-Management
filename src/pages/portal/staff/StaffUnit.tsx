@@ -13,6 +13,7 @@ import { supabase } from "../../../lib/supabase";
 import type { Lease, UnitStatus, WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 import { LeasingLog } from "../../../components/HeadsUp";
+import { rentFlag } from "../../../components/MarketRent";
 
 type TenantLite = { id: string; full_name: string; email: string | null; phone: string | null };
 type LeaseFull = Omit<Lease, "lease_tenants"> & { lease_tenants: { tenants: TenantLite | null }[] };
@@ -27,6 +28,7 @@ interface UnitFull {
   sqft: number | null;
   floor_level: string | null;
   market_rent: number | null;
+  market_rent_updated_on: string | null;
   asking_rent: number | null;
   deposit_amount: number | null;
   application_fee: number | null;
@@ -343,7 +345,11 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
         <div>
           <span>Market / asking</span>
           <b>{u.market_rent ? money(u.market_rent) : "—"}</b>
-          <small>{u.asking_rent ? `Asking ${money(u.asking_rent)}` : "No asking rent set"}</small>
+          <small>
+            {u.asking_rent ? `Asking ${money(u.asking_rent)}` : "No asking rent set"}
+            {rentFlag(u) === "missing" && <span className="mr-flag">No market rent: owners' economic occupancy leaves this unit out</span>}
+            {rentFlag(u) === "stale" && <span className="mr-flag">Market rent set {fullDate(u.market_rent_updated_on)}: over a year old</span>}
+          </small>
         </div>
         <div>
           <span>Lease ends</span>
@@ -432,7 +438,13 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
         <div className="form">
           <div className="row">
             {field("Asking rent", input("asking_rent", { type: "number", step: "1", min: 0 }), "Needed to list it.")}
-            {field("Market rent", input("market_rent", { type: "number", step: "1", min: 0 }), "Your estimate, for reports.")}
+            {field(
+              "Market rent",
+              input("market_rent", { type: "number", step: "1", min: 0 }),
+              `What it would rent for today, from comparable rentals. Used for owners' economic occupancy. ${
+                u.market_rent_updated_on ? `Last changed ${fullDate(u.market_rent_updated_on)}.` : "Not set yet."
+              }`,
+            )}
             {field("Security deposit", input("deposit_amount", { type: "number", step: "1", min: 0 }))}
             {field("Application fee", input("application_fee", { type: "number", step: "1", min: 0 }), "Wisconsin caps what you can charge for screening.")}
             {field("Available", input("available_on", { type: "date" }))}

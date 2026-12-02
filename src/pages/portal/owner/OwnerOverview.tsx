@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Approvals, WO_SELECT_BY_OWNER, type WorkOrderRow } from "../../../components/Approvals";
 import { ALERT_SELECT, AlertCard, type OwnerAlert } from "../../../components/OwnerAlerts";
 import { ComingUp, LeasingCard } from "../../../components/HeadsUp";
 import OwnerUpdates from "../../../components/OwnerUpdates";
+import { FlagNote, RentBreakdown, economics } from "../../../components/MarketRent";
 import { useAuth } from "../../../lib/auth";
 import { useOwnerSelection } from "../../../components/OwnerPicker";
 import { LeaseTag, Loading } from "../../../components/Status";
@@ -41,8 +43,14 @@ export default function OwnerOverview() {
     [ownerId],
   );
 
+  const [showEcon, setShowEcon] = useState(false);
   const p = portfolio.data;
   const units = p?.properties.flatMap((x) => x.units) ?? [];
+  const econ = economics(
+    (p?.properties ?? []).flatMap((prop) =>
+      prop.units.map((u) => ({ unit: u, place: `${prop.address}${u.label ? ` — ${u.label}` : ""}`, rent: currentLease(u)?.rent ?? null })),
+    ),
+  );
   const leased = units.map(currentLease).filter((l) => l !== null);
   const market = units.reduce((s, u) => s + Number(u.market_rent ?? 0), 0);
   const inPlace = leased.reduce((s, l) => s + Number(l.rent), 0);
@@ -84,8 +92,13 @@ export default function OwnerOverview() {
             </div>
             <div>
               <span>Economic occupancy</span>
-              <b>{market ? pct(inPlace / market) : "—"}</b>
-              <small>In-place ÷ market rent</small>
+              <b>{econ.ratio !== null ? pct(econ.ratio) : "—"}</b>
+              <small>
+                In-place ÷ market rent <FlagNote e={econ} />
+                <button className="link-btn stat-more" onClick={() => setShowEcon(!showEcon)} aria-expanded={showEcon}>
+                  {showEcon ? "Hide the math" : "How it's figured"}
+                </button>
+              </small>
             </div>
             <div>
               <span>Your trust balance</span>
@@ -99,6 +112,16 @@ export default function OwnerOverview() {
               </small>
             </div>
           </div>
+
+          {showEcon && (
+            <div className="card">
+              <div className="card-head">
+                <h2>Economic occupancy: {econ.ratio !== null ? pct(econ.ratio) : "—"}</h2>
+                <button className="link-btn" onClick={() => setShowEcon(false)}>Close</button>
+              </div>
+              <RentBreakdown e={econ} staff={profile?.role === "staff"} />
+            </div>
+          )}
 
           <div className="card">
             <h2>Waiting on your approval</h2>

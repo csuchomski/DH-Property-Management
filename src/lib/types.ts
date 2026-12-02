@@ -42,6 +42,7 @@ export interface Unit {
   beds: number | null;
   baths: number | null;
   market_rent: number | null;
+  market_rent_updated_on?: string | null;
   status: UnitStatus;
   asking_rent: number | null;
   available_on: string | null;

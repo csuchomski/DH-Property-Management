@@ -6,6 +6,7 @@ import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../component
 import { withBase } from "../../../lib/base";
 import { KIND_LABEL, downloadUrl, signedLinks, type DocumentRow } from "../../../lib/documents";
 import { DocumentsPanel } from "../../../components/DocViewer";
+import { MarketRentCheck, economics } from "../../../components/MarketRent";
 import { acct, fullDate, money, pct, shortDate } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
 import { CATEGORY_LABEL, isExpense, isIncome, type Lease, type Owner, type Property, type Unit, type WorkOrder } from "../../../lib/types";
@@ -118,7 +119,7 @@ export default function StaffProperty() {
   const unitLabel = new Map(units.map((u) => [u.id, u.label || "Unit"]));
   const leased = units.map(currentLease).filter((l): l is LeaseFull => !!l);
   const rent = leased.reduce((s, l) => s + Number(l.rent), 0);
-  const market = units.reduce((s, u) => s + Number(u.market_rent ?? 0), 0);
+  const econ = economics(units.map((u) => ({ unit: u, place: `${p.address}${u.label ? ` — ${u.label}` : ""}`, rent: currentLease(u)?.rent ?? null })));
   const deposits = leased.reduce((s, l) => s + Number(l.deposit), 0);
   const income = d.txns.filter((t) => isIncome(t.category)).reduce((s, t) => s + Number(t.amount), 0);
   const expenses = d.txns.filter((t) => isExpense(t.category)).reduce((s, t) => s + Number(t.amount), 0);
@@ -175,7 +176,7 @@ export default function StaffProperty() {
         <div>
           <span>Rent in place</span>
           <b>{money(rent)}</b>
-          <small>{market ? `Market ${money(market)} · ${pct(rent / market)}` : "Monthly"}</small>
+          <small>{econ.ratio !== null ? `Market ${money(econ.market)} · ${pct(econ.ratio)} economic` : "Monthly"}</small>
         </div>
         <div>
           <span>Last 12 months</span>
@@ -190,6 +191,7 @@ export default function StaffProperty() {
           <small>{d.trust?.fee_due ? `${money(d.trust.fee_due)} fee due · ` : ""}Deposits held {money(deposits)}</small>
         </div>
       </div>
+      <MarketRentCheck e={econ} />
 
       <div className="card">
         <h2>Location</h2>
