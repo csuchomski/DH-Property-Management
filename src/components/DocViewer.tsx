@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { BUCKET, KIND_LABEL, downloadUrl, fileSize, isImage, type DocumentKind, type DocumentRow } from "../lib/documents";
 import { shortDate } from "../lib/format";
 import { supabase } from "../lib/supabase";
-import { useSignedLinks } from "./Documents";
+import { UploadForm, useSignedLinks, type UploadValues } from "./Documents";
 
 const canPreview = (d: DocumentRow) => d.mime_type === "application/pdf" || /\.pdf$/i.test(d.storage_path) || isImage(d);
 
@@ -88,15 +88,20 @@ export function DocPreview({ doc, height = "75vh" }: { doc: DocumentRow; height?
 
 // Grouping for lists that mix every kind of file.
 const GROUPS: { label: string; kinds: DocumentKind[] }[] = [
+  { label: "Agreements and tax", kinds: ["management_agreement", "tax_form", "owner_w9"] },
   { label: "Leases and addenda", kinds: ["lease", "addendum"] },
   { label: "Move-in and move-out", kinds: ["move_in_checklist", "move_out_checklist", "deposit_statement"] },
-  { label: "Renters insurance", kinds: ["renters_insurance"] },
-  { label: "Maintenance photos", kinds: ["maintenance_photo"] },
+  { label: "Insurance", kinds: ["renters_insurance", "owner_insurance"] },
+  { label: "Invoices", kinds: ["invoice"] },
+  { label: "Inspection reports", kinds: ["inspection_report"] },
+  { label: "Property records", kinds: ["rental_license", "lead_disclosure", "warranty", "notice"] },
+  { label: "Vendor files", kinds: ["vendor_coi", "vendor_w9"] },
+  { label: "Photos", kinds: ["maintenance_photo", "inspection_photo"] },
   { label: "Other", kinds: ["other", "move_in_template", "move_out_template"] },
 ];
 
 // A full-screen viewer over the page.
-function ViewerDialog({ doc, onClose }: { doc: DocumentRow; onClose: () => void }) {
+export function ViewerDialog({ doc, onClose }: { doc: DocumentRow; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -126,6 +131,7 @@ export function DocumentsPanel({
   context,
   action,
   onDelete,
+  upload,
 }: {
   docs: DocumentRow[];
   title?: string;
@@ -133,10 +139,12 @@ export function DocumentsPanel({
   context?: (d: DocumentRow) => ReactNode;
   action?: ReactNode;
   onDelete?: (d: DocumentRow) => void;
+  upload?: { kinds: DocumentKind[]; label?: string; extra?: ReactNode; hint?: ReactNode; onUpload: (v: UploadValues) => Promise<void> };
 }) {
   const [open, setOpen] = useState<DocumentRow | null>(null);
+  const [adding, setAdding] = useState(false);
   const [confirm, setConfirm] = useState<string | null>(null);
-  const photos = docs.filter((d) => d.kind === "maintenance_photo");
+  const photos = docs.filter((d) => d.kind === "maintenance_photo" || d.kind === "inspection_photo");
   const thumbs = useSignedLinks(photos);
   return (
     <div className="card">
@@ -144,8 +152,30 @@ export function DocumentsPanel({
         <h2>
           {title} {docs.length > 0 && <span className="muted count">({docs.length})</span>}
         </h2>
-        {action}
+        <span className="card-head-actions">
+          {action}
+          {upload && (
+            <button className="btn btn-ghost btn-xs" onClick={() => setAdding(!adding)}>
+              {adding ? "Cancel" : upload.label ?? "Upload"}
+            </button>
+          )}
+        </span>
       </div>
+      {upload && adding && (
+        <div className="lease-upload">
+          {upload.hint && <p className="muted sm">{upload.hint}</p>}
+          <UploadForm
+            kinds={upload.kinds}
+            askExpiry
+            extra={upload.extra}
+            defaultTitle={(k) => KIND_LABEL[k]}
+            onUpload={async (v) => {
+              await upload.onUpload(v);
+              setAdding(false);
+            }}
+          />
+        </div>
+      )}
       {docs.length === 0 && <p className="muted">{empty}</p>}
       {GROUPS.map((g) => {
         const items = docs.filter((d) => g.kinds.includes(d.kind));
@@ -153,7 +183,7 @@ export function DocumentsPanel({
         return (
           <div key={g.label} className="doc-group">
             <h3>{g.label}</h3>
-            {g.kinds.includes("maintenance_photo") ? (
+            {g.label === "Photos" ? (
               <div className="photo-strip">
                 {items.map((d) => {
                   const u = thumbs.get(d.storage_path);

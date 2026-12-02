@@ -559,3 +559,32 @@ button.photo{border:none;padding:0;cursor:pointer;font:inherit}
 .app .investment-staff > summary{padding:0;font-size:inherit;display:flex}
 .app .investment-staff > summary::after{content:"Show ▾";margin-left:auto;float:none;font-family:inherit}
 .app .investment-staff[open] > summary::after{content:"Hide ▴"}
+.card-head-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.invoice-cell{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.invoice-link{font-weight:600}
+
+/* Inspections */
+.insp-area{margin-top:14px}
+.insp-area h3{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#6C7C8D;margin:0 0 4px;font-family:inherit}
+.insp-items{list-style:none;margin:0;padding:0}
+.insp-item{display:grid;grid-template-columns:minmax(150px,1.2fr) auto minmax(120px,1.5fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #EDE9E0;font-size:.92rem}
+.insp-item.poor .insp-name{color:var(--clay);font-weight:600}
+.app .inspection .insp-item:not(:has(.insp-cond)){grid-template-columns:minmax(150px,1.2fr) 110px minmax(0,1.5fr)}
+.insp-cond button{padding:5px 10px;font-size:.8rem}
+.insp-cond button.on.c-good{background:var(--pine);color:#fff}
+.insp-cond button.on.c-fair{background:#C99A2E;color:#fff}
+.insp-cond button.on.c-poor{background:var(--clay);color:#fff}
+.insp-cond button.on.c-na{background:#7C8A99;color:#fff}
+.insp-note{font:inherit;font-size:.88rem;padding:6px 9px;border:1px solid var(--line);border-radius:var(--r-sm);min-width:0}
+.insp-note-text{font-size:.88rem}
+.insp-add{margin-top:6px}
+.insp-add input{font:inherit;font-size:.88rem;padding:6px 9px;border:1px solid var(--line);border-radius:var(--r-sm);flex:1;min-width:160px}
+.insp-summary{white-space:pre-line}
+.inspection .stats .overall{font-size:1.05rem}
+.insp-photos{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.insp-photos figure{margin:0;display:grid;gap:4px}
+.photo-btn{border:1px solid var(--line);border-radius:var(--r-sm);padding:0;background:#F3F1EC;cursor:pointer;aspect-ratio:4/3;overflow:hidden;font:inherit;font-size:.8rem}
+.photo-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.insp-photos figcaption{font-size:.78rem;color:#6C7C8D;overflow-wrap:anywhere}
+@media(max-width:700px){.insp-item{grid-template-columns:minmax(0,1fr) auto}.insp-item .insp-cond{grid-column:1/-1;justify-self:start}.insp-item .insp-note{grid-column:1/2}}
+@media print{.no-print,.app-nav,.side-nav,.app-top,.menu-btn{display:none !important}.inspection .card{break-inside:avoid-page;box-shadow:none}.insp-photos{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.app .inspection .insp-item:not(:has(.insp-cond)){grid-template-columns:minmax(0,1fr) auto}.insp-note-text{grid-column:1/-1}}

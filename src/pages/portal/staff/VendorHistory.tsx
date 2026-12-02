@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { FormMessage } from "../../../components/Forms";
 import { Loading } from "../../../components/Status";
+import { FiledDocs } from "../../../components/FiledDocs";
+import { VENDOR_KINDS } from "../../../lib/documents";
 import { acct, fullDate, money } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
 import { CATEGORY_LABEL } from "../../../lib/types";
@@ -73,6 +75,12 @@ export default function VendorHistory({ vendor }: { vendor: Vendor }) {
 
   return (
     <div className="vendor-history">
+      <FiledDocs
+        vendorId={vendor.id}
+        kinds={VENDOR_KINDS}
+        title="Insurance certificate and W-9"
+        empty="No certificate or W-9 on file. Staff only; owners don't see these."
+      />
       <Loading error={linked.error} loading={linked.loading && !linked.data} />
       <FormMessage error={error} />
       {linked.data && rows.length === 0 && <p className="muted">Nothing in the ledger for {vendor.name} yet.</p>}

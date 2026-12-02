@@ -263,3 +263,22 @@ first-response time and on-time share for maintenance and leads over 30 and 90 d
   cash (ROI), return on equity (with and without principal paydown), IRR since purchase (months before the
   ledger starts use the average month on record), cap rate, equity and loan-to-value, appreciation. The mortgage
   balance rolls forward monthly from the last statement balance.
+
+## Owner documents, invoices, year-end packet, 1099s and inspections
+
+- **Documents can be filed to** a lease, work order, ledger entry (invoice), inspection, property (optionally a
+  unit), owner (management agreement, W-9, tax forms) or vendor (insurance certificate, W-9; staff only). Upload
+  from the property, unit, owner and vendor pages. Owners see their account files and every file on their
+  properties (inspection files once shared) on **Documents**, viewable in the page, and can **Send us a document**
+  (W-9, insurance, rental license, lead disclosure, warranty). Owner uploads email staff; posted agreements, tax
+  forms and notices email the owner.
+- **Invoices:** the Ledger has an Invoice column (attach a PDF or photo to any bill, or view it); owners' statements
+  link each bill's invoice.
+- **Year-end packet:** Year-end tax → one PDF per property (Schedule E summary, each month's receipts and bills, and
+  the vendor invoices appended), built in the browser with pdf-lib. The page also tells owners their 1099-MISC amount.
+- **1099 prep** (staff, Money): owners' rents collected (1099-MISC box 1) and vendors paid from trust (1099-NEC) over
+  the threshold ($2,000 from 2026, $600 before; editable), W-9 status, CSVs for a filing service, and posting each
+  owner's filed copy. No taxpayer IDs are stored.
+- **Inspections:** start one from a unit page (routine, move-in, move-out, drive-by) with a checklist by area, rate
+  each item, add notes and photos, write a summary, then **Share with owner** (emails them a link). Owners see
+  shared reports on their property page; printable.

@@ -2,6 +2,7 @@
 import { useParams } from "react-router-dom";
 import { DocumentsPanel } from "../../../components/DocViewer";
 import { InvestmentPanel } from "../../../components/Investment";
+import { InspectionsCard } from "../../../components/InspectionsCard";
 import MapEmbed from "../../../components/MapEmbed";
 import { LeaseTag, Loading, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
@@ -36,7 +37,7 @@ export default function OwnerProperty() {
     const [p, w, d] = await Promise.all([
       supabase.from("properties").select("*, units(*, leases(*, lease_tenants(tenants(id, full_name))))").eq("id", id).single(),
       supabase.from("work_orders").select("*").eq("property_id", id).order("opened_on", { ascending: false }).limit(20),
-      supabase.from("documents").select("*").eq("property_id", id).order("created_at", { ascending: false }),
+      supabase.from("documents").select("*").eq("property_id", id).neq("kind", "inspection_photo").order("created_at", { ascending: false }),
     ]);
     const error = p.error ?? w.error ?? d.error;
     if (error) return { data: null, error };
@@ -146,6 +147,8 @@ export default function OwnerProperty() {
           <MapEmbed address={fullAddress} height={220} />
         </div>
       </div>
+
+      <InspectionsCard propertyId={p.id} />
 
       <DocumentsPanel docs={docs} empty="No documents for this property yet." />
     </>

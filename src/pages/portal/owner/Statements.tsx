@@ -5,6 +5,7 @@ import { acct, money, monthLabel, nextMonth, pct, shortDate } from "../../../lib
 import { currentLease, loadPortfolio, loadTransactions, loadTrustPosition, managementFee, sum, summarizeByProperty } from "../../../lib/portfolio";
 import { CATEGORY_LABEL, isExpense, isIncome } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
+import { InvoiceLinks, useInvoices } from "../../../components/Invoices";
 
 // Last complete month, as YYYY-MM.
 function defaultMonth() {
@@ -36,6 +37,7 @@ export default function Statements() {
   const rows = txns.data ?? [];
   const receipts = rows.filter((t) => t.kind === "receipt" && isIncome(t.category));
   const disb = rows.filter((t) => t.kind === "disbursement" && isExpense(t.category));
+  const invoices = useInvoices(rows.filter((t) => t.kind === "disbursement").map((t) => t.id));
   const transfers = rows.filter((t) => !isIncome(t.category) && !isExpense(t.category));
   const paidOut = sum(transfers.filter((t) => t.category === "owner_distribution"));
   const trustBalance = (trust.data ?? []).reduce((s, r) => s + Number(r.balance), 0);
@@ -199,6 +201,7 @@ export default function Statements() {
                     <th>Description</th>
                     <th>Vendor</th>
                     <th>Ref</th>
+                    <th>Invoice</th>
                     <th className="n">Amount</th>
                   </tr>
                 </thead>
@@ -211,18 +214,20 @@ export default function Statements() {
                       <td>{t.description ?? ""}</td>
                       <td>{t.payee_payer ?? ""}</td>
                       <td>{t.reference ?? ""}</td>
+                      <td>{(invoices.byTxn.get(t.id) ?? []).length ? <InvoiceLinks docs={invoices.byTxn.get(t.id)!} /> : <span className="muted">—</span>}</td>
                       <td className="n">{acct(Number(t.amount))}</td>
                     </tr>
                   ))}
                   <tr className="total">
-                    <td colSpan={6}>Total disbursements</td>
+                    <td colSpan={7}>Total disbursements</td>
                     <td className="n">{acct(operating)}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p className="muted" style={{ fontSize: ".85rem", marginTop: 8 }}>
-              Vendor invoices pass through at cost. Nothing above carries a markup, coordination fee or trip charge.
+              Vendor invoices pass through at cost, and the invoice itself is attached to each bill: click Invoice to see it.
+              Nothing above carries a markup, coordination fee or trip charge.
             </p>
           </div>
         </>

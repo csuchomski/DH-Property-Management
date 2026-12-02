@@ -1,6 +1,8 @@
 // One owner, everything about them: contact and terms, properties, trust balance, money, work orders, vendors.
 import { useParams } from "react-router-dom";
 import { AlertsSection } from "../../../components/OwnerAlerts";
+import { FiledDocs } from "../../../components/FiledDocs";
+import { OWNER_KINDS } from "../../../lib/documents";
 import { MarketRentCheck, economics } from "../../../components/MarketRent";
 import { ComingUp, LeasingCard } from "../../../components/HeadsUp";
 import OwnerUpdates from "../../../components/OwnerUpdates";
@@ -298,6 +300,14 @@ export default function StaffOwner() {
         <ComingUp owner={id} staff />
         <LeasingCard owner={id} staff />
       </div>
+
+      <FiledDocs
+        ownerId={id}
+        kinds={OWNER_KINDS}
+        title="Owner documents"
+        empty="No management agreement, W-9 or tax forms on file yet."
+        hint="Filed to the owner (not a property). They see these on their Documents page; agreements, tax forms and notices email them."
+      />
 
       <AlertsSection owner={id} />
 

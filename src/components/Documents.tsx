@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
-  ACCEPT, KIND_LABEL, checkFile, downloadUrl, fileSize, isImage, signedLinks,
+  ACCEPT, EXPIRING, KIND_LABEL, checkFile, downloadUrl, fileSize, isImage, signedLinks,
   type DocumentKind, type DocumentRow,
 } from "../lib/documents";
 import { fullDate, shortDate } from "../lib/format";
@@ -117,12 +117,14 @@ export function UploadForm({
   defaultTitle,
   askExpiry,
   buttonLabel = "Upload",
+  extra,
   onUpload,
 }: {
   kinds: DocumentKind[];
   defaultTitle?: (kind: DocumentKind) => string;
   askExpiry?: boolean;
   buttonLabel?: string;
+  extra?: ReactNode;
   onUpload: (v: UploadValues) => Promise<void>;
 }) {
   const [kind, setKind] = useState<DocumentKind>(kinds[0]);
@@ -145,6 +147,7 @@ export function UploadForm({
       setError(tooBig);
       return;
     }
+    const showsExpiry = askExpiry && EXPIRING.includes(kind);
     const needsExpiry = askExpiry && kind === "renters_insurance";
     if (needsExpiry && !expires) {
       setError("Add the date the policy ends, from the declarations page.");
@@ -158,7 +161,7 @@ export function UploadForm({
         file,
         kind,
         title: title.trim() || defaultTitle?.(kind) || file.name,
-        expiresOn: needsExpiry ? expires : null,
+        expiresOn: showsExpiry && expires ? expires : null,
       });
       setOk(`Uploaded ${file.name}.`);
       setFile(null);
@@ -190,8 +193,9 @@ export function UploadForm({
         <Field label="Name (optional)">
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder={defaultTitle?.(kind) ?? file?.name ?? ""} />
         </Field>
-        {askExpiry && kind === "renters_insurance" && (
-          <Field label="Policy end date">
+        {extra}
+        {askExpiry && EXPIRING.includes(kind) && (
+          <Field label={kind === "renters_insurance" ? "Policy end date" : "Expires (optional)"}>
             <input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
           </Field>
         )}

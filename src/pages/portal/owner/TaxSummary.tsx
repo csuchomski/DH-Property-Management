@@ -5,6 +5,9 @@ import { acct } from "../../../lib/format";
 import { loadPortfolio, loadTransactions, managementFee, sum, type TxnWithProperty } from "../../../lib/portfolio";
 import { CATEGORY_LABEL, SCHEDULE_E, isIncome } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
+import { useState } from "react";
+import { useInvoices } from "../../../components/Invoices";
+import { withBase } from "../../../lib/base";
 
 const lineFor = (category: string): number | string => {
   if (["owner_contribution", "management_fee", "owner_distribution", "mortgage_payment"].includes(category)) return "transfer";
@@ -57,6 +60,43 @@ export default function TaxSummary() {
   const mortgagePaid = sum(rows.filter((t) => t.category === "mortgage_payment"));
   const tot = (f: (c: (typeof cols)[number]) => number) => Math.round(cols.reduce((s, c) => s + f(c), 0) * 100) / 100;
   const years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i);
+  const invoices = useInvoices(rows.filter((t) => t.kind === "disbursement").map((t) => t.id));
+  const unitLabel = new Map(properties.flatMap((p) => p.units.map((u) => [u.id, u.label ? `Unit ${u.label}` : "House"] as const)));
+  const [building, setBuilding] = useState<string | null>(null);
+  const [packetMsg, setPacketMsg] = useState<string | null>(null);
+  const rentsCollected = tot((c) => c.rents);
+  const threshold = year >= 2026 ? 2000 : 600;
+
+  async function packet(propertyId: string) {
+    const prop = properties.find((p) => p.id === propertyId)!;
+    setBuilding(propertyId);
+    setPacketMsg(null);
+    try {
+      const { buildYearPacket } = await import("../../../lib/yearPacket");
+      const { blob, skipped } = await buildYearPacket({
+        year,
+        ownerName: portfolio.data?.owner.name ?? "",
+        property: prop,
+        rate,
+        txns: rows.filter((t) => t.property_id === propertyId),
+        unitLabel,
+        invoices: invoices.byTxn,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${year} year-end packet - ${prop.address}.pdf`.replace(/[^\w .,-]+/g, "");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setPacketMsg(skipped.length ? `Downloaded. ${skipped.length} invoice${skipped.length === 1 ? " is" : "s are"} a Word or HEIC file and couldn't go in the PDF: ${skipped.join(", ")}. Open them from the statement.` : "Downloaded.");
+    } catch (e) {
+      setPacketMsg(`Couldn't build the packet: ${(e as Error).message}`);
+    } finally {
+      setBuilding(null);
+    }
+  }
 
   // Management fees (line 11) sit between lines 10 and 14 on the form.
   const beforeFee = SCHEDULE_E.filter((l) => l.line < 11);
@@ -106,6 +146,36 @@ export default function TaxSummary() {
       </div>
       <Loading error={portfolio.error ?? txns.error} loading={txns.loading && !txns.data} />
       {!txns.loading && rows.length === 0 && <p className="notice">No transactions recorded for {year}.</p>}
+
+      {rows.length > 0 && (
+        <div className="card">
+          <div className="card-head">
+            <h2>Year-end packet</h2>
+            <span className="muted sm">One PDF per property for your CPA</span>
+          </div>
+          <p className="muted sm">
+            The Schedule E summary, every month's receipts and bills, and each vendor invoice we paid, in one file.
+          </p>
+          <div className="btn-row">
+            {properties
+              .filter((p) => rows.some((t) => t.property_id === p.id))
+              .map((p) => (
+                <button key={p.id} className="btn btn-primary btn-sm" disabled={building !== null} onClick={() => void packet(p.id)}>
+                  {building === p.id ? "Building…" : `${p.address} (PDF)`}
+                </button>
+              ))}
+          </div>
+          {packetMsg && <p className="form-msg ok" style={{ marginTop: 10 }}>{packetMsg}</p>}
+          <h3 style={{ marginTop: 18 }}>Form 1099-MISC</h3>
+          <p className="sm">
+            We collected <b>{acct(rentsCollected)}</b> in rent and fees for you in {year}.{" "}
+            {rentsCollected >= threshold
+              ? `That's over the ${acct(threshold)} reporting threshold, so we'll send you a Form 1099-MISC by January 31, ${year + 1}. It will appear on your Documents page.`
+              : `That's under the ${acct(threshold)} reporting threshold, so no Form 1099-MISC is required.`}{" "}
+            We need your W-9 on file to send it: you can upload it from the <a href={withBase("/portal/documents")}>Documents</a> page.
+          </p>
+        </div>
+      )}
 
       <div className="card">
         <h2>Schedule E worksheet</h2>

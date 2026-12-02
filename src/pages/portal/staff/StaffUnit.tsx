@@ -5,7 +5,7 @@ import { FormMessage } from "../../../components/Forms";
 import MapEmbed from "../../../components/MapEmbed";
 import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
-import { signedLinks, type DocumentRow } from "../../../lib/documents";
+import { PROPERTY_KINDS, signedLinks, staffDelete, staffUpload, type DocumentRow } from "../../../lib/documents";
 import { DocumentsPanel } from "../../../components/DocViewer";
 import { acct, fullDate, money, shortDate } from "../../../lib/format";
 import { SITE } from "../../../lib/site";
@@ -13,6 +13,7 @@ import { supabase } from "../../../lib/supabase";
 import type { Lease, UnitStatus, WorkOrder } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 import { LeasingLog } from "../../../components/HeadsUp";
+import { InspectionsCard } from "../../../components/InspectionsCard";
 import { rentFlag } from "../../../components/MarketRent";
 
 type TenantLite = { id: string; full_name: string; email: string | null; phone: string | null };
@@ -202,7 +203,11 @@ export default function StaffUnit() {
     const [s, w, d] = await Promise.all([
       supabase.from("unit_showing").select("instructions").eq("unit_id", id).maybeSingle(),
       supabase.from("work_orders").select("*").eq("unit_id", id).order("opened_on", { ascending: false }).limit(30),
-      supabase.from("documents").select("*").eq("unit_id", id).order("created_at", { ascending: false }),
+      supabase
+        .from("documents")
+        .select("*")
+        .or(`unit_id.eq.${id},and(property_id.eq.${(u.data as { property_id: string }).property_id},unit_id.is.null)`)
+        .order("created_at", { ascending: false }),
     ]);
     const error = s.error ?? w.error ?? d.error;
     if (error) return { data: null, error };
@@ -362,6 +367,15 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
         docs={d.docs}
         empty="No documents for this unit yet. Add lease paperwork from the lease's page."
         context={(doc) => (doc.lease_id ? <a href={withBase(`/portal/leases/${doc.lease_id}`)}>lease</a> : null)}
+        onDelete={(doc) => void staffDelete(doc).then(reload, (e: Error) => alert(e.message))}
+        upload={{
+          kinds: PROPERTY_KINDS,
+          hint: "Lease paperwork goes on the lease's page; invoices on the Ledger entry. The owner sees everything here.",
+          onUpload: async (v) => {
+            await staffUpload({ propertyId: u.property_id, unitId: u.id }, v.file, { kind: v.kind, title: v.title, expiresOn: v.expiresOn });
+            reload();
+          },
+        }}
       />
 
       <div className="detail-grid">
@@ -555,6 +569,8 @@ function UnitView({ d, reload }: { d: Data; reload: () => void }) {
           )}
         </div>
       </div>
+
+      <InspectionsCard unitId={u.id} staff />
 
       <LeasingLog unitId={u.id} listed={u.status === "listed"} />
 

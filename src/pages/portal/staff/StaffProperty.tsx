@@ -1,12 +1,14 @@
 // One property, everything about it: owner, units and tenants, money, work orders, documents, vendors.
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { AlertsSection } from "../../../components/OwnerAlerts";
 import MapEmbed from "../../../components/MapEmbed";
 import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
-import { KIND_LABEL, downloadUrl, signedLinks, type DocumentRow } from "../../../lib/documents";
+import { KIND_LABEL, PROPERTY_KINDS, downloadUrl, signedLinks, staffDelete, staffUpload, type DocumentRow } from "../../../lib/documents";
 import { DocumentsPanel } from "../../../components/DocViewer";
 import { InvestmentPanel } from "../../../components/Investment";
+import { InspectionsCard } from "../../../components/InspectionsCard";
 import { MarketRentCheck, economics } from "../../../components/MarketRent";
 import { acct, fullDate, money, pct, shortDate } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
@@ -114,6 +116,7 @@ export default function StaffProperty() {
   }, [id]);
 
   const d = data.data;
+  const [docUnit, setDocUnit] = useState("");
   if (!d) return <Loading error={data.error} loading={data.loading} />;
   const p = d.property;
   const units = [...p.units].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
@@ -344,11 +347,34 @@ export default function StaffProperty() {
         <InvestmentPanel property={p} staff />
       </details>
 
+      <InspectionsCard propertyId={p.id} staff />
+
       <DocumentsPanel
         docs={d.docs}
         empty="No documents for this property yet. Add lease paperwork from a lease's page."
         context={(doc) => (doc.unit_id && units.length > 1 ? unitLabel.get(doc.unit_id) ?? "unit" : null)}
         action={<a href={withBase("/portal/leases")}>Leases →</a>}
+        onDelete={(doc) => void staffDelete(doc).then(data.reload, (e: Error) => alert(e.message))}
+        upload={{
+          kinds: PROPERTY_KINDS,
+          hint: "Lease paperwork goes on the lease's page; invoices on the Ledger entry. Owners see everything here.",
+          extra:
+            units.length > 1 ? (
+              <label className="field">
+                <span>Unit (optional)</span>
+                <select value={docUnit} onChange={(e) => setDocUnit(e.target.value)}>
+                  <option value="">Whole property</option>
+                  {units.map((u) => (
+                    <option key={u.id} value={u.id}>{u.label || "Unit"}</option>
+                  ))}
+                </select>
+              </label>
+            ) : null,
+          onUpload: async (v) => {
+            await staffUpload({ propertyId: p.id, unitId: docUnit || undefined }, v.file, { kind: v.kind, title: v.title, expiresOn: v.expiresOn });
+            data.reload();
+          },
+        }}
       />
 
       <div className="card">

@@ -1,6 +1,7 @@
 // Staff back office: record-keeping screens built on ResourceTable.
 import { useState } from "react";
 import { PhotoStrip } from "../../../components/Documents";
+import { InvoiceCell, useInvoices } from "../../../components/Invoices";
 import ResourceTable, { type Column, type Option } from "../../../components/ResourceTable";
 import { Loading, PriorityTag, WorkOrderTag } from "../../../components/Status";
 import { fullDate, money, nextMonth, pct, shortDate, todayISO } from "../../../lib/format";
@@ -502,6 +503,7 @@ export function StaffTransactions() {
 
 function MonthLedger({ refs, from, month, owner, property }: { refs: Refs; from: string; month: string; owner: string; property: string }) {
   const unitLabel = new Map(refs.units.map((o) => [o.value, o.label]));
+  const invoices = useInvoices();
   const propLabel = new Map(refs.properties.map((o) => [o.value, o.label]));
   const columns: Column[] = [
     { key: "txn_date", label: "Date", type: "date", required: true, default: todayISO(), render: (r) => shortDate(r.txn_date as string) },
@@ -534,6 +536,20 @@ function MonthLedger({ refs, from, month, owner, property }: { refs: Refs; from:
     { key: "method", label: "Method", placeholder: "Autopay, bank transfer, check…", list: false },
     { key: "reference", label: "Ref", placeholder: "INV 4821, WO-2608-02" },
     { key: "amount", label: "Amount", type: "money", required: true },
+    {
+      key: "invoice",
+      label: "Invoice",
+      form: false,
+      filter: false,
+      render: (r) => (
+        <InvoiceCell
+          txn={r as { id: string; kind: string }}
+          docs={invoices.byTxn.get(r.id as string) ?? []}
+          onChange={invoices.reload}
+        />
+      ),
+      textOf: (r) => ((invoices.byTxn.get(r.id as string) ?? []).length ? "yes" : ""),
+    },
   ];
   return (
     <ResourceTable
