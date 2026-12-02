@@ -6,6 +6,7 @@ import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../component
 import { withBase } from "../../../lib/base";
 import { KIND_LABEL, downloadUrl, signedLinks, type DocumentRow } from "../../../lib/documents";
 import { DocumentsPanel } from "../../../components/DocViewer";
+import { InvestmentPanel } from "../../../components/Investment";
 import { MarketRentCheck, economics } from "../../../components/MarketRent";
 import { acct, fullDate, money, pct, shortDate } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
@@ -335,6 +336,13 @@ export default function StaffProperty() {
           </p>
         )}
       </div>
+
+      <details className="card investment-staff">
+        <summary>
+          <h2>Owner's investment: value, mortgage and returns</h2>
+        </summary>
+        <InvestmentPanel property={p} staff />
+      </details>
 
       <DocumentsPanel
         docs={d.docs}

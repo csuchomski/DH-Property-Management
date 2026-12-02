@@ -248,3 +248,18 @@ first-response time and on-time share for maintenance and leads over 30 and 90 d
   insurance, maintenance photos, other); any file opens in a viewer in the page. PDFs and photos display; Word
   files download. Files are fetched with the signed-in user's access and shown from a local blob (CSP allows
   `blob:` frames).
+
+## Owner properties and returns
+
+- Owners get **Properties**: each property's occupancy, rent, value, equity, monthly cash flow and cash-on-cash,
+  with portfolio totals. Each opens a property page: returns, current value, purchase and mortgage, units and
+  tenants, repairs, location and documents. Staff see the same investment panel on their property page.
+- **Value:** Zillow has no public Zestimate API, so values are entered by hand (with a "Look it up on Zillow"
+  link), dated and sourced (Zillow, appraisal, broker, tax assessment, estimate), with history.
+- **Owner's numbers** (`property_finances`): purchase price and date, closing costs, improvements, original loan,
+  current balance and date, rate, monthly payment, escrow, who pays the mortgage (owner or trust), other costs
+  paid directly, selling cost %. Owners edit their own; nobody else can see them.
+- **Returns** (`src/lib/returns.ts`), from those plus the trust ledger over the last 12 months: cash flow, cash-on-
+  cash (ROI), return on equity (with and without principal paydown), IRR since purchase (months before the
+  ledger starts use the average month on record), cap rate, equity and loan-to-value, appreciation. The mortgage
+  balance rolls forward monthly from the last statement balance.

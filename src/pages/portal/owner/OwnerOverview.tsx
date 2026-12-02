@@ -1,3 +1,4 @@
+import { withBase } from "../../../lib/base";
 import { useState } from "react";
 import { Approvals, WO_SELECT_BY_OWNER, type WorkOrderRow } from "../../../components/Approvals";
 import { ALERT_SELECT, AlertCard, type OwnerAlert } from "../../../components/OwnerAlerts";
@@ -168,7 +169,7 @@ export default function OwnerOverview() {
                   {p.properties.map((prop) => [
                     <tr className="group" key={prop.id}>
                       <td colSpan={8}>
-                        {prop.address}, {prop.city}
+                        <a href={withBase(`/portal/properties/${prop.id}`)}>{prop.address}</a>, {prop.city}
                         {prop.kind ? ` — ${prop.kind.toLowerCase()}` : ""}
                         {prop.year_built ? `, built ${prop.year_built}` : ""}
                       </td>

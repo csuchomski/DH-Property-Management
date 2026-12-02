@@ -25,6 +25,7 @@ const NAV: Record<Role, NavGroup[]> = {
     {
       items: [
         { to: "/portal", label: "Overview" },
+        { to: "/portal/properties", label: "Properties" },
         { to: "/portal/alerts", label: "Decisions" },
         { to: "/portal/messages", label: "Messages", badge: "unread" },
         { to: "/portal/statements", label: "Statements" },

@@ -511,3 +511,51 @@ button.photo{border:none;padding:0;cursor:pointer;font:inherit}
 .mr-check details summary{cursor:pointer;color:var(--pine);font-weight:600;font-size:.88rem}
 .mr-check details[open]{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px}
 .stats .mr-flag{text-transform:none;letter-spacing:0;font-weight:500;margin:3px 0 0;font-size:.78rem;color:#8A6410}
+
+/* Owner properties and investment */
+.prop-cards{display:grid;gap:14px;margin-top:18px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.prop-card{display:grid;gap:10px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.prop-card:hover{border-color:var(--amber);box-shadow:0 2px 10px rgba(16,27,43,.06)}
+.prop-card-head{display:grid;gap:2px}
+.prop-card-head b{font-size:1.05rem;color:var(--ink)}
+.prop-card dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:.9rem}
+.prop-card dt{color:#7C8A99}
+.prop-card dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.prop-card-go{color:var(--pine);font-weight:600;font-size:.88rem}
+.metrics{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.metric{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;background:#FBFAF7;display:grid;gap:3px;align-content:start;min-width:0}
+.metric-label{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#7C8A99;font-weight:600}
+.metric b{font-size:1.45rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric small{color:#6C7C8D;font-size:.82rem}
+.metric-help summary{cursor:pointer;color:var(--pine);font-size:.78rem;font-weight:600;list-style:none}
+.metric-help summary::-webkit-details-marker{display:none}
+.metric-help p{font-size:.82rem;color:#4A5B6C;margin:6px 0 0;line-height:1.45}
+.returns-math{margin-top:14px}
+.returns-math summary{cursor:pointer;color:var(--pine);font-weight:600;font-size:.88rem}
+.returns-math .tbl{max-width:560px;margin-top:8px}
+.value-now{display:grid;gap:2px;margin-bottom:8px}
+.value-now b{font-size:1.8rem;color:var(--ink);font-family:var(--serif, inherit)}
+.value-form,.numbers-form{margin-top:10px}
+.numbers-form h3{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#6C7C8D;margin:14px 0 2px;font-family:inherit}
+.numbers-form h3:first-child{margin-top:0}
+.value-history{margin-top:12px}
+.value-history summary{cursor:pointer;color:var(--pine);font-weight:600;font-size:.88rem}
+.repair-line{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #EDE9E0}
+.investment-staff > summary{cursor:pointer;list-style:none}
+.investment-staff > summary h2{display:inline;margin:0}
+.investment-staff > summary::after{content:"Show ▾";float:right;color:var(--pine);font-weight:600;font-size:.88rem}
+.investment-staff[open] > summary::after{content:"Hide ▴"}
+.investment-staff[open] > summary{margin-bottom:14px}
+.investment-staff .card{box-shadow:none}
+/* Plain collapsibles (not the website's FAQ style) */
+.app .metric-help,.app .returns-math,.app .value-history{background:none;border:none;border-radius:0;margin-top:4px}
+.app .metric-help summary,.app .returns-math summary,.app .value-history summary{padding:0;font-family:inherit;display:inline-flex;gap:4px;justify-content:flex-start;color:var(--pine);font-size:.8rem}
+.app .returns-math summary,.app .value-history summary{font-size:.88rem}
+.app .metric-help summary::after,.app .returns-math summary::after,.app .value-history summary::after{content:"▾";font-size:.8rem}
+.app .metric-help[open] summary::after,.app .returns-math[open] summary::after,.app .value-history[open] summary::after{content:"▴"}
+.app .metric-help p{padding:0;margin:6px 0 0;font-size:.82rem}
+.app .returns-math{margin-top:14px}
+.app details.investment-staff{margin-top:0}
+.app .investment-staff > summary{padding:0;font-size:inherit;display:flex}
+.app .investment-staff > summary::after{content:"Show ▾";margin-left:auto;float:none;font-family:inherit}
+.app .investment-staff[open] > summary::after{content:"Hide ▴"}
