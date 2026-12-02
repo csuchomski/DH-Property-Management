@@ -157,16 +157,34 @@ export function StaffUnits() {
     <WithRefs>
       {(refs, reload) => (
         <>
-          <Head title="Units" sub="Set a unit to Listed with an asking rent to publish it on the rentals page." />
+          <Head title="Units" sub="Click a unit for its page: tenants, history, and the listing details you reuse each time it's for rent." />
           <ResourceTable
             table="units"
             title="Units"
             select="*, properties(address)"
             order={[{ column: "property_id" }, { column: "label" }]}
             onSaved={reload}
+            sortFilter
             columns={[
-              { key: "property_id", label: "Property", options: refs.properties, required: true },
-              { key: "label", label: "Unit", hint: "Leave blank for a single-family house.", default: "" },
+              {
+                key: "property_id",
+                label: "Property",
+                options: refs.properties,
+                required: true,
+                render: (r) => (
+                  <a href={withBase(`/portal/properties/${r.property_id}`)}>
+                    {refs.properties.find((o) => o.value === r.property_id)?.label ?? "—"}
+                  </a>
+                ),
+              },
+              {
+                key: "label",
+                label: "Unit",
+                hint: "Leave blank for a single-family house.",
+                default: "",
+                render: (r) => <a href={withBase(`/portal/units/${r.id}`)}>{String(r.label || "Whole house")}</a>,
+                textOf: (r) => String(r.label || "Whole house"),
+              },
               { key: "beds", label: "Beds", type: "number", step: "0.5" },
               { key: "baths", label: "Baths", type: "number", step: "0.5" },
               { key: "market_rent", label: "Market rent", type: "money" },

@@ -301,3 +301,15 @@ fieldset.checks .check{min-width:150px}
 .rt-tools{display:none;gap:10px;margin-bottom:10px}
 .rt-count{font-size:.85rem;margin:0 0 8px}
 @media (max-width:820px){.rt-tools{display:grid;grid-template-columns:1fr 1fr}}
+.map-embed{display:grid;gap:6px}
+.map-embed iframe{width:100%;border:1px solid var(--line);border-radius:var(--r-md);background:#EEF1F0}
+.map-embed a{font-size:.88rem;color:var(--pine);font-weight:600}
+@media print{.map-embed{display:none}}
+
+/* Unit listing */
+.listing-card h3{font-size:1rem;margin:20px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.listing-card h3:first-of-type{border-top:none;padding-top:0;margin-top:6px}
+.copy-row{display:flex;gap:8px;align-items:center}
+.copy-row input{flex:1;min-width:0}
+.app .field textarea.listing-desc{min-height:220px}
+.listing-preview{white-space:pre-wrap;font:inherit;font-size:.9rem;line-height:1.5;background:#FBFAF7;border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;margin:8px 0 0;max-height:520px;overflow:auto}

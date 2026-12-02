@@ -24,6 +24,7 @@ const OwnerDocuments = lazy(() => import("./pages/portal/owner/OwnerDocuments"))
 const staffDocs = () => import("./pages/portal/staff/StaffDocuments");
 const StaffDocuments = lazy(() => staffDocs().then((m) => ({ default: m.StaffDocuments })));
 const StaffMoveOuts = lazy(() => staffDocs().then((m) => ({ default: m.StaffMoveOuts })));
+const StaffUnit = lazy(() => import("./pages/portal/staff/StaffUnit"));
 const StaffOwner = lazy(() => import("./pages/portal/staff/StaffOwner"));
 const StaffTenant = lazy(() => import("./pages/portal/staff/StaffTenant"));
 const StaffProperty = lazy(() => import("./pages/portal/staff/StaffProperty"));
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="vendors" element={<ByRole owner={<OwnerVendors />} staff={<StaffVendors />} />} />
           <Route path="leases" element={<ByRole staff={<StaffLeases />} />} />
           <Route path="units" element={<ByRole staff={<StaffUnits />} />} />
+          <Route path="units/:id" element={<ByRole staff={<StaffUnit />} />} />
           <Route path="properties" element={<ByRole staff={<StaffProperties />} />} />
           <Route path="properties/:id" element={<ByRole staff={<StaffProperty />} />} />
           <Route path="owners" element={<ByRole staff={<StaffOwners />} />} />

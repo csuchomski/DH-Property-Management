@@ -145,3 +145,8 @@ ledger keeps a balance for each owner (receipts minus disbursements on their pro
   payments, maintenance requests and move-out status.
 - **Sorting and filtering**: on the Properties, Owners and Tenants lists, click a heading to sort and use the filter
   row under the headings (on phones: Search and Sort by).
+- **Unit pages** (click a unit on the Units list or a property page): tenants and lease history, a map, every
+  listing detail (rent, deposit, fees, terms, size, utilities, appliances, laundry, parking, heating/cooling, pets,
+  smoking, features, photo and listing links), private showing instructions, and a ready-to-paste listing with Copy
+  buttons. Setting the status to Listed publishes it on the Rentals page with those details.
+- **Maps**: property and unit pages show a Google map of the address (no API key needed).

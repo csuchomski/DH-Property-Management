@@ -1,5 +1,6 @@
 // One property, everything about it: owner, units and tenants, money, work orders, documents, vendors.
 import { useParams } from "react-router-dom";
+import MapEmbed from "../../../components/MapEmbed";
 import { LeaseTag, Loading, PriorityTag, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
 import { KIND_LABEL, downloadUrl, signedLinks, type DocumentRow } from "../../../lib/documents";
@@ -184,6 +185,11 @@ export default function StaffProperty() {
         </div>
       </div>
 
+      <div className="card">
+        <h2>Location</h2>
+        <MapEmbed address={`${p.address}, ${p.city}, ${p.state} ${p.zip ?? ""}`.trim()} />
+      </div>
+
       <div className="detail-grid">
         <div className="card">
           <h2>Owner</h2>
@@ -265,7 +271,7 @@ export default function StaffProperty() {
                     <tr key={u.id}>
                       <td data-label="Unit">
                         <div className="cell">
-                          <b>{u.label || "—"}</b>
+                          <a href={withBase(`/portal/units/${u.id}`)}><b>{u.label || "Whole house"}</b></a>
                           <span className="cell-sub">
                             {u.beds !== null ? `${Number(u.beds)} bd` : ""}
                             {u.baths !== null ? ` / ${Number(u.baths)} ba` : ""}
@@ -347,7 +353,7 @@ export default function StaffProperty() {
                   const files = leaseDocs(l.id);
                   return (
                     <tr key={l.id} className={l.status === "ended" ? "past" : undefined}>
-                      <td data-label="Unit"><div className="cell">{l.unit.label || "—"}</div></td>
+                      <td data-label="Unit"><div className="cell"><a href={withBase(`/portal/units/${l.unit.id}`)}>{l.unit.label || "Whole house"}</a></div></td>
                       <td data-label="Tenants">
                         <div className="cell">
                           {l.lease_tenants.map((x) => x.tenants?.full_name).filter(Boolean).join(", ") || <span className="muted">No tenant attached</span>}

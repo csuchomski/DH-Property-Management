@@ -20,7 +20,38 @@ interface Listing {
   available_on: string | null;
   description: string | null;
   pets_allowed: boolean | null;
+  sqft: number | null;
+  deposit_amount: number | null;
+  application_fee: number | null;
+  lease_terms: string | null;
+  dogs_allowed: boolean | null;
+  cats_allowed: boolean | null;
+  pet_policy: string | null;
+  smoking_allowed: boolean | null;
+  utilities_included: string[] | null;
+  appliances: string[] | null;
+  laundry: string | null;
+  parking: string | null;
+  heating: string | null;
+  cooling: string | null;
+  amenities: string | null;
+  photos_url: string | null;
 }
+
+const petsText = (l: Listing) =>
+  l.dogs_allowed === null && l.cats_allowed === null
+    ? l.pets_allowed === null
+      ? null
+      : l.pets_allowed
+        ? "Pets considered"
+        : "No pets"
+    : l.dogs_allowed && l.cats_allowed
+      ? "Dogs & cats considered"
+      : l.dogs_allowed
+        ? "Dogs considered"
+        : l.cats_allowed
+          ? "Cats considered"
+          : "No pets";
 
 const listingName = (l: Listing) => `${l.neighborhood_address}${l.label ? ` — Unit ${l.label}` : ""}, ${l.city}`;
 
@@ -79,10 +110,33 @@ export default function Rentals() {
                 <div className="facts">
                   {l.beds !== null && <span>{Number(l.beds)} bd</span>}
                   {l.baths !== null && <span>{Number(l.baths)} ba</span>}
+                  {l.sqft !== null && <span>{Number(l.sqft).toLocaleString()} sq ft</span>}
                   <span>Available {l.available_on ? shortDate(l.available_on) : "now"}</span>
-                  {l.pets_allowed !== null && <span>{l.pets_allowed ? "Pets considered" : "No pets"}</span>}
+                  {petsText(l) && <span>{petsText(l)}</span>}
                 </div>
-                {l.description && <p style={{ fontSize: ".95rem" }}>{l.description}</p>}
+                {l.description && <p style={{ fontSize: ".95rem", whiteSpace: "pre-line" }}>{l.description}</p>}
+                <ul className="listing-details">
+                  {l.lease_terms && <li>Lease: {l.lease_terms}</li>}
+                  {l.deposit_amount !== null && <li>Security deposit: {money(l.deposit_amount)}</li>}
+                  {l.application_fee !== null && <li>Application fee: {money(l.application_fee)}</li>}
+                  <li>
+                    {l.utilities_included?.length ? `Included: ${l.utilities_included.join(", ")}` : "Tenant pays utilities"}
+                  </li>
+                  {l.laundry && <li>Laundry: {l.laundry}</li>}
+                  {l.parking && <li>Parking: {l.parking}</li>}
+                  {(l.heating || l.cooling) && <li>{[l.heating, l.cooling].filter(Boolean).join(" · ")}</li>}
+                  {!!l.appliances?.length && <li>Appliances: {l.appliances.join(", ")}</li>}
+                  {l.pet_policy && <li>Pets: {l.pet_policy}</li>}
+                  {l.smoking_allowed !== null && <li>{l.smoking_allowed ? "Smoking allowed" : "No smoking"}</li>}
+                  {l.amenities && <li>{l.amenities}</li>}
+                </ul>
+                {l.photos_url && (
+                  <p style={{ fontSize: ".92rem" }}>
+                    <a href={/^https?:/i.test(l.photos_url) ? l.photos_url : `https://${l.photos_url}`} target="_blank" rel="noopener noreferrer">
+                      See photos
+                    </a>
+                  </p>
+                )}
                 <a
                   className="btn btn-primary"
                   href={withBase(`/rentals?unit=${l.unit_id}#apply`)}
