@@ -150,3 +150,16 @@ ledger keeps a balance for each owner (receipts minus disbursements on their pro
   smoking, features, photo and listing links), private showing instructions, and a ready-to-paste listing with Copy
   buttons. Setting the status to Listed publishes it on the Rentals page with those details.
 - **Maps**: property and unit pages show a Google map of the address (no API key needed).
+
+## Owner updates
+
+- **Event emails** (owners on "Everything as it happens"): repair opened (urgent flagged), scheduled, finished
+  with cost and photo count; rent not received after the grace period (daily check at about 8:15am Central, only
+  for leases whose rent is recorded in the Ledger).
+- **Every owner**: payout sent (one email per payout), statement ready on the 12th, bid approvals and tenant
+  move-out notices.
+- **Monday summary** (about 7:30am Central, owners on "Everything" or "A weekly summary"): rent collected and
+  unpaid, anything waiting on them, repairs opened/finished, payouts, what's coming up, vacancies, trust balance.
+  "Quiet week" when nothing happened.
+- Owners choose on their Overview; staff can change it on the owner page or Owners form, preview the summary and
+  send it immediately. Sent one-off notices are recorded in `owner_notices` so nothing repeats.

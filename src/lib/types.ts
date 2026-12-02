@@ -19,6 +19,7 @@ export interface Owner {
   approval_threshold: number;
   reserve_target: number;
   ach_last4: string | null;
+  notify_mode: "all" | "weekly" | "decisions";
 }
 
 export interface Property {

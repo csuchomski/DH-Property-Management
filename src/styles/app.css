@@ -313,3 +313,12 @@ fieldset.checks .check{min-width:150px}
 .copy-row input{flex:1;min-width:0}
 .app .field textarea.listing-desc{min-height:220px}
 .listing-preview{white-space:pre-wrap;font:inherit;font-size:.9rem;line-height:1.5;background:#FBFAF7;border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;margin:8px 0 0;max-height:520px;overflow:auto}
+/* Owner email updates */
+.notify-options{display:grid;gap:8px;margin:10px 0}
+.notify-option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;cursor:pointer;background:#fff}
+.notify-option.on{border-color:var(--pine);background:#F2F7F5}
+.notify-option input{margin-top:4px}
+.notify-option b{display:block;color:var(--ink)}
+.notify-option small{display:block;color:#6C7C8D;font-size:.85rem;margin-top:2px}
+.digest-preview{margin-top:12px;background:#FBFAF7;border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;font-size:.92rem}
+.digest-preview p{margin:0 0 8px}

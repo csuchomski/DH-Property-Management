@@ -1,5 +1,6 @@
 // One owner, everything about them: contact and terms, properties, trust balance, money, work orders, vendors.
 import { useParams } from "react-router-dom";
+import OwnerUpdates from "../../../components/OwnerUpdates";
 import { Loading, WorkOrderTag } from "../../../components/Status";
 import { withBase } from "../../../lib/base";
 import { acct, fullDate, money, pct, shortDate } from "../../../lib/format";
@@ -215,6 +216,8 @@ export default function StaffOwner() {
           )}
         </div>
       </div>
+
+      <OwnerUpdates key={o.id + o.notify_mode} ownerId={o.id} mode={o.notify_mode ?? "all"} email={o.email} staff onSaved={data.reload} />
 
       <div className="card">
         <h2>Properties</h2>

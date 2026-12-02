@@ -1,4 +1,6 @@
 import { Approvals, WO_SELECT_BY_OWNER, type WorkOrderRow } from "../../../components/Approvals";
+import OwnerUpdates from "../../../components/OwnerUpdates";
+import { useAuth } from "../../../lib/auth";
 import { useOwnerSelection } from "../../../components/OwnerPicker";
 import { LeaseTag, Loading } from "../../../components/Status";
 import { acct, fullDate, money, pct } from "../../../lib/format";
@@ -8,6 +10,7 @@ import { useQuery } from "../../../lib/useQuery";
 
 export default function OwnerOverview() {
   const { ownerId, picker } = useOwnerSelection();
+  const { profile } = useAuth();
   const portfolio = useQuery(async () => (ownerId ? loadPortfolio(ownerId) : { data: null, error: null }), [ownerId]);
   const trust = useQuery(async () => (ownerId ? loadTrustPosition(ownerId) : { data: [], error: null }), [ownerId]);
   const approvals = useQuery<WorkOrderRow[]>(
@@ -87,6 +90,15 @@ export default function OwnerOverview() {
             <Loading error={approvals.error} />
             {approvals.data && <Approvals items={approvals.data} onDone={approvals.reload} />}
           </div>
+
+          <OwnerUpdates
+            key={p.owner.id}
+            ownerId={p.owner.id}
+            mode={p.owner.notify_mode ?? "all"}
+            email={p.owner.email}
+            staff={profile?.role === "staff"}
+            onSaved={portfolio.reload}
+          />
 
           <div className="card">
             <h2>Rent roll</h2>

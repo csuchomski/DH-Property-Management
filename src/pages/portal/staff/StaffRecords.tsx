@@ -78,6 +78,19 @@ export function StaffOwners() {
           { key: "approval_threshold", label: "Approval threshold", type: "money", required: true, default: 500 },
           { key: "reserve_target", label: "Reserve target", type: "money", required: true, default: 1500, list: false },
           { key: "ach_last4", label: "ACH last 4", list: false, placeholder: "4417" },
+          {
+            key: "notify_mode",
+            label: "Email updates",
+            options: [
+              { value: "all", label: "Everything as it happens" },
+              { value: "weekly", label: "A weekly summary" },
+              { value: "decisions", label: "Only what needs them" },
+            ],
+            required: true,
+            default: "all",
+            list: false,
+            hint: "Owners can change this themselves on their Overview.",
+          },
           { key: "notes", label: "Notes", type: "textarea", list: false },
         ]}
       />
