@@ -378,6 +378,40 @@ function locationColumns(
   return cols;
 }
 
+const VENDOR = "vendor:";
+const INCOME = ["rent", "late_fee", "other_income"];
+const unique = (xs: string[]) => [...new Set(xs)];
+
+// Who could have paid or been paid, given the category and where the entry is.
+function payeeOptions(refs: Refs, v: Record<string, string>): Option[] {
+  const ownerId = v.property_id ? refs.propertyOwner.get(v.property_id) : undefined;
+  const ownerName = refs.owners.find((o) => o.value === ownerId)?.label;
+  const asNames = (names: string[]) => unique(names).map((n) => ({ value: n, label: n }));
+  const vendors = refs.activeVendors.map((x) => ({ value: `${VENDOR}${x.id}`, label: x.name }));
+  const tenants = () => {
+    // The chosen lease's tenants; otherwise everyone on a lease at the unit or property, current leases first.
+    const leases = v.lease_id
+      ? [v.lease_id]
+      : [...refs.leaseUnit.entries()]
+          .filter(([, unit]) => (v.unit_id ? unit === v.unit_id : !!v.property_id && refs.unitProperty.get(unit) === v.property_id))
+          .map(([lease]) => lease)
+          .sort((a, b) => Number(refs.leaseActive.get(b)) - Number(refs.leaseActive.get(a)));
+    return asNames(leases.flatMap((l) => refs.leaseTenants.get(l) ?? []));
+  };
+  switch (v.category) {
+    case "":
+    case undefined:
+      return [...tenants(), ...vendors];
+    case "owner_contribution":
+    case "owner_distribution":
+      return ownerName ? asNames([ownerName]) : [];
+    case "management_fee":
+      return asNames(["DH Property Management"]);
+    default:
+      return INCOME.includes(v.category) ? tenants() : vendors;
+  }
+}
+
 export function StaffTransactions() {
   const [month, setMonth] = useState(todayISO().slice(0, 7));
   const [owner, setOwner] = useState("");
@@ -457,14 +491,15 @@ function MonthLedger({ refs, from, month, owner, property }: { refs: Refs; from:
       { lease: true },
     ),
     {
-      key: "vendor_id",
-      label: "Vendor",
-      formLabel: "Vendor from your list",
-      options: refs.vendors,
-      list: false,
-      hint: "Links the payment to the vendor's history. Leave the name below blank to use theirs.",
+      key: "payee_payer",
+      label: "Tenant / vendor",
+      formLabel: "Paid to / received from",
+      type: "combo",
+      placeholder: "Choose…",
+      optionsFor: (v) => payeeOptions(refs, v),
+      toPick: (r) => (r.vendor_id ? `${VENDOR}${r.vendor_id}` : String(r.payee_payer ?? "")),
+      hint: "Rent and fees list the lease's tenants; expenses list your vendors.",
     },
-    { key: "payee_payer", label: "Tenant / vendor", formLabel: "Paid to / received from" },
     { key: "description", label: "Description" },
     { key: "method", label: "Method", placeholder: "Autopay, bank transfer, check…", list: false },
     { key: "reference", label: "Ref", placeholder: "INV 4821, WO-2608-02" },
@@ -483,6 +518,10 @@ function MonthLedger({ refs, from, month, owner, property }: { refs: Refs; from:
       columns={columns}
       transform={(v) => {
         const out = deriveLocation(refs, v);
+        // A picked vendor is saved as the link plus their name; anything else is just the name.
+        const payee = (out.payee_payer as string | null) ?? "";
+        out.vendor_id = payee.startsWith(VENDOR) ? payee.slice(VENDOR.length) : null;
+        if (out.vendor_id) out.payee_payer = refs.vendorName.get(out.vendor_id as string) ?? null;
         out.kind = (RECEIPT_CATEGORIES as readonly string[]).includes(out.category as string) ? "receipt" : "disbursement";
         return out;
       }}

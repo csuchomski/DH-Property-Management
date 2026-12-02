@@ -11,16 +11,23 @@ export interface Option {
 
 type Row = Record<string, unknown> & { id: string };
 
+const OTHER = "__other";
+const TEXT = "__text";
+
 export interface Column {
   key: string;
   label: string;
   formLabel?: string; // label in the edit form, when the list column shows something broader
-  type?: "text" | "number" | "money" | "date" | "bool" | "textarea" | "select";
+  // "combo": pick from optionsFor, or choose "Someone else" and type a name. Saves the picked value or the typed text.
+  type?: "text" | "number" | "money" | "date" | "bool" | "textarea" | "select" | "combo";
   options?: Option[];
   // Options that depend on other fields in the form (e.g. units of the chosen property).
   // A value that drops out of the list when a field it depends on changes is cleared.
   optionsFor?: (values: Record<string, string>) => Option[];
   required?: boolean;
+  // For a combo: the pick to start from when editing a saved row (defaults to the column's value).
+  toPick?: (row: Row) => string;
+  otherLabel?: string; // combo: label of the type-it-in option
   hint?: string;
   placeholder?: string;
   step?: string;
@@ -93,19 +100,29 @@ export default function ResourceTable(props: Props) {
   const optionsOf = (c: Column, vals: Record<string, string>) => (c.optionsFor ? c.optionsFor(vals) : c.options ?? []);
 
   // Clear dependent picks that are no longer valid (a few passes covers chains like property -> unit -> lease).
+  // A combo's typed-in value ("__other") is kept.
   function settle(vals: Record<string, string>) {
     const next = { ...vals };
     for (let pass = 0; pass < 3; pass++)
       for (const c of selectCols)
-        if (c.optionsFor && next[c.key] && !c.optionsFor(next).some((o) => o.value === next[c.key])) next[c.key] = "";
+        if (c.optionsFor && next[c.key] && next[c.key] !== OTHER && !c.optionsFor(next).some((o) => o.value === next[c.key]))
+          next[c.key] = "";
     return next;
   }
 
   function startEditing(target: Row | "new") {
     const vals: Record<string, string> = {};
     for (const c of selectCols) {
-      const v = target === "new" ? c.default : target[c.key];
+      const v = target === "new" ? c.default : c.toPick ? c.toPick(target) : target[c.key];
       vals[c.key] = v === null || v === undefined ? "" : String(v);
+    }
+    // A saved combo value that isn't one of the choices becomes typed-in text.
+    for (const c of selectCols.filter((x) => x.type === "combo")) {
+      const v = vals[c.key];
+      if (v && !optionsOf(c, vals).some((o) => o.value === v)) {
+        vals[`${c.key}${TEXT}`] = target === "new" ? "" : String(target[c.key] ?? v);
+        vals[c.key] = OTHER;
+      }
     }
     setPicks(settle(vals));
     setOk(null);
@@ -182,7 +199,37 @@ export default function ResourceTable(props: Props) {
                 const dv = v === null || v === undefined ? "" : String(v);
                 return (
                   <Field key={c.key} label={(c.formLabel ?? c.label) + (c.required ? "" : " (optional)")} hint={c.hint}>
-                    {c.options || c.optionsFor ? (
+                    {c.type === "combo" ? (
+                      <div className="combo">
+                        <select
+                          aria-label={c.formLabel ?? c.label}
+                          value={picks[c.key] ?? ""}
+                          required={c.required}
+                          onChange={(e) => setPicks((p) => settle({ ...p, [c.key]: e.target.value }))}
+                        >
+                          <option value="">{c.placeholder ?? "—"}</option>
+                          {optionsOf(c, picks).map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
+                            </option>
+                          ))}
+                          <option value={OTHER}>{c.otherLabel ?? "Someone else…"}</option>
+                        </select>
+                        {picks[c.key] === OTHER ? (
+                          <input
+                            name={c.key}
+                            aria-label={`${c.formLabel ?? c.label}: name`}
+                            value={picks[`${c.key}${TEXT}`] ?? ""}
+                            onChange={(e) => setPicks((p) => ({ ...p, [`${c.key}${TEXT}`]: e.target.value }))}
+                            placeholder="Type the name"
+                            required={c.required}
+                            autoFocus
+                          />
+                        ) : (
+                          <input type="hidden" name={c.key} value={picks[c.key] ?? ""} />
+                        )}
+                      </div>
+                    ) : c.options || c.optionsFor ? (
                       <select
                         name={c.key}
                         value={picks[c.key] ?? ""}

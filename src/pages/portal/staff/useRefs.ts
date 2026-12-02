@@ -23,6 +23,10 @@ export interface Refs {
   vendors: Option[];
   unitProperty: Map<string, string>;
   propertyOwner: Map<string, string>;
+  leaseTenants: Map<string, string[]>; // tenant names on each lease
+  leaseActive: Map<string, boolean>;
+  activeVendors: { id: string; name: string }[];
+  vendorName: Map<string, string>;
   leaseUnit: Map<string, string>;
 }
 
@@ -60,6 +64,12 @@ export function useRefs() {
           }${l.status === "ended" ? " (ended)" : ""}`,
         })),
         vendors: (vendors.data ?? []).map((v) => ({ value: v.id, label: v.active ? v.name : `${v.name} (not using)` })),
+        leaseTenants: new Map(
+          leaseRows.map((l) => [l.id, (l.lease_tenants ?? []).map((x) => x.tenants?.full_name).filter((n): n is string => !!n)]),
+        ),
+        leaseActive: new Map(leaseRows.map((l) => [l.id, l.status !== "ended"])),
+        activeVendors: (vendors.data ?? []).filter((v) => v.active).map((v) => ({ id: v.id, name: v.name })),
+        vendorName: new Map((vendors.data ?? []).map((v) => [v.id, v.name])),
         propertyOwner: new Map((properties.data ?? []).map((p) => [p.id, p.owner_id])),
         unitProperty: new Map(unitRows.map((u) => [u.id, u.property_id])),
         leaseUnit: new Map(leaseRows.map((l) => [l.id, l.unit_id])),

@@ -279,3 +279,4 @@ fieldset.checks .check{min-width:150px}
 .parties-saved{margin-top:4px;font-size:.85rem}
 .parties-saved summary{cursor:pointer;color:var(--pine);font-weight:600}
 @media print{.tabs{display:none}.book{break-inside:auto}}
+.combo{display:grid;gap:6px}
