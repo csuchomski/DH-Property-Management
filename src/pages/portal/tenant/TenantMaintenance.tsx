@@ -1,3 +1,4 @@
+import { withBase } from "../../../lib/base";
 import { useState, type FormEvent } from "react";
 import { PhotoStrip } from "../../../components/Documents";
 import { Field, FormMessage } from "../../../components/Forms";
@@ -393,6 +394,11 @@ export default function TenantMaintenance() {
                     <td>
                       <WorkOrderTag status={w.status} closedOn={w.closed_on ? shortDate(w.closed_on) : null} />{" "}
                       <PriorityTag priority={w.priority} />
+                      <div style={{ marginTop: 6 }}>
+                        <a className="sm" href={withBase(`/portal/messages?new=1&work_order=${w.id}&subject=${encodeURIComponent(w.title)}`)}>
+                          Message us about this
+                        </a>
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -4,13 +4,15 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { BrandMark } from "../../components/Brand";
 import { useAuth } from "../../lib/auth";
 import { SITE } from "../../lib/site";
-import { supabaseConfigured } from "../../lib/supabase";
+import { supabase, supabaseConfigured } from "../../lib/supabase";
 import type { Role } from "../../lib/types";
 import Login from "./Login";
+import { UNREAD_EVENT } from "../../lib/unread";
 
 interface NavItem {
   to: string;
   label: string;
+  badge?: "unread";
 }
 interface NavGroup {
   heading?: string;
@@ -24,6 +26,7 @@ const NAV: Record<Role, NavGroup[]> = {
       items: [
         { to: "/portal", label: "Overview" },
         { to: "/portal/alerts", label: "Decisions" },
+        { to: "/portal/messages", label: "Messages", badge: "unread" },
         { to: "/portal/statements", label: "Statements" },
         { to: "/portal/work-orders", label: "Maintenance" },
         { to: "/portal/documents", label: "Documents" },
@@ -37,13 +40,19 @@ const NAV: Record<Role, NavGroup[]> = {
       items: [
         { to: "/portal", label: "My home" },
         { to: "/portal/maintenance", label: "Maintenance" },
+        { to: "/portal/messages", label: "Messages", badge: "unread" },
         { to: "/portal/documents", label: "Documents" },
         { to: "/portal/move-out", label: "Moving out" },
       ],
     },
   ],
   staff: [
-    { items: [{ to: "/portal", label: "Today" }] },
+    {
+      items: [
+        { to: "/portal", label: "Today" },
+        { to: "/portal/messages", label: "Messages", badge: "unread" },
+      ],
+    },
     {
       heading: "Operations",
       items: [
@@ -85,12 +94,39 @@ const NAV: Record<Role, NavGroup[]> = {
   ],
 };
 
-function NavLinks({ items, onPick }: { items: NavItem[]; onPick?: () => void }) {
+// Unread conversations, for the Messages badge: on load, every minute, and when the Messages page says so.
+function useUnread(on: boolean) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    const load = () =>
+      void supabase.rpc("unread_threads").then(({ data }) => {
+        if (live && typeof data === "number") setN(data);
+      });
+    load();
+    const t = window.setInterval(load, 60_000);
+    window.addEventListener(UNREAD_EVENT, load);
+    return () => {
+      live = false;
+      window.clearInterval(t);
+      window.removeEventListener(UNREAD_EVENT, load);
+    };
+  }, [on]);
+  return n;
+}
+
+function NavLinks({ items, onPick, unread = 0 }: { items: NavItem[]; onPick?: () => void; unread?: number }) {
   return (
     <>
       {items.map((n) => (
         <NavLink key={n.to} to={n.to} end={n.to === "/portal"} onClick={onPick}>
           {n.label}
+          {n.badge === "unread" && unread > 0 && (
+            <span className="nav-badge" aria-label={`${unread} unread`}>
+              {unread}
+            </span>
+          )}
         </NavLink>
       ))}
     </>
@@ -109,6 +145,7 @@ function Shell({ children, nav, side = false }: { children: React.ReactNode; nav
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   const sidebar = side && !!nav;
+  const unread = useUnread(!!nav && !!session);
 
   return (
     <div className={sidebar ? "app app-side" : "app"}>
@@ -147,7 +184,7 @@ function Shell({ children, nav, side = false }: { children: React.ReactNode; nav
       {nav && !sidebar && (
         <nav className="app-nav" aria-label="Portal">
           <div className="wrap">
-            <NavLinks items={nav.flatMap((g) => g.items)} />
+            <NavLinks items={nav.flatMap((g) => g.items)} unread={unread} />
           </div>
         </nav>
       )}
@@ -158,7 +195,7 @@ function Shell({ children, nav, side = false }: { children: React.ReactNode; nav
             {nav!.map((g, i) => (
               <div className="side-group" key={g.heading ?? i}>
                 {g.heading && <h2>{g.heading}</h2>}
-                <NavLinks items={g.items} onPick={() => setOpen(false)} />
+                <NavLinks items={g.items} onPick={() => setOpen(false)} unread={unread} />
               </div>
             ))}
           </nav>

@@ -1,3 +1,4 @@
+import { withBase } from "../../../lib/base";
 import { Approvals, WO_SELECT_BY_OWNER, woPlace, type WorkOrderRow } from "../../../components/Approvals";
 import { PhotoStrip } from "../../../components/Documents";
 import { useOwnerSelection } from "../../../components/OwnerPicker";
@@ -112,6 +113,9 @@ export default function OwnerWorkOrders() {
                   </td>
                   <td>
                     <WorkOrderTag status={w.status} closedOn={w.closed_on ? shortDate(w.closed_on) : null} />
+                    <div style={{ marginTop: 6 }}>
+                      <a className="sm" href={withBase(`/portal/messages?new=1&work_order=${w.id}`)}>Ask about this</a>
+                    </div>
                   </td>
                   <td className="n">
                     {w.cost !== null ? acct(Number(w.cost)) : w.bid_amount !== null ? <span className="muted">bid {acct(Number(w.bid_amount))}</span> : "—"}

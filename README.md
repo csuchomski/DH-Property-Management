@@ -156,7 +156,7 @@ ledger keeps a balance for each owner (receipts minus disbursements on their pro
 The staff Today page opens with **Waiting on you**: everything that needs a response, red when late, yellow when
 due soon, green when on track, with one-click actions (Acknowledge, Still on track, I nudged them, Mark contacted,
 Start screening). Targets: emergency requests acknowledged within 1 hour, others within 8; open repairs updated
-every 3 days (urgent: daily); owners nudged after 2 days on a bid or alert; owner questions answered within a day; leads answered within a day; deposit statements
+every 3 days (urgent: daily); owners nudged after 2 days on a bid or alert; owner questions answered within a day; messages answered within 8 hours; leads answered within a day; deposit statements
 21 days after move-out. Acknowledging a tenant's request emails them that a person has it. Below the list: median
 first-response time and on-time share for maintenance and leads over 30 and 90 days (`staff_queue()`,
 `response_stats()`).
@@ -198,3 +198,16 @@ first-response time and on-time share for maintenance and leads over 30 and 90 d
 - Approving or declining an alert linked to a work order that's waiting on approval settles that bid too.
 - Open decisions and the week's heads-ups appear in the Monday summary; Today nudges staff after 2 days (or by the
   decide-by date) and wants owner questions answered within a day (`owner_alerts`, `respond_owner_alert()`).
+
+## Messages
+
+- **Messages** for every role (staff sidebar under Today; owners and tenants in their top menu), with an unread
+  count. Conversations are kept with the property, unit or work order they're about.
+- Owners and tenants start a conversation or reply; tenants' messages are tied to their home automatically. Links:
+  "Message us about this" on a tenant's maintenance requests, "Ask about this" on an owner's work orders, and
+  **Message** / **Message owner** buttons on staff owner, tenant and property pages.
+- Every new message emails the other side (staff alert addresses, or the owner's / tenant's email on file).
+- Unanswered messages show on Today with an 8-hour target ("No reply needed" closes one); median reply time
+  appears with the other response numbers. Owners and tenants can send at most 20 messages an hour.
+- Owners and tenants only write through `start_thread()` / `post_message()`; they can read only their own
+  conversations (`message_threads`, `messages`).

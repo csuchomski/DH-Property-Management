@@ -7,7 +7,7 @@ import { withBase } from "../../../lib/base";
 import { supabase } from "../../../lib/supabase";
 import { useQuery } from "../../../lib/useQuery";
 
-type Kind = "ack" | "stale" | "owner" | "lead" | "application" | "deposit" | "alert_question" | "alert_decision";
+type Kind = "ack" | "stale" | "owner" | "lead" | "application" | "deposit" | "alert_question" | "alert_decision" | "message";
 
 interface Item {
   kind: Kind;
@@ -20,7 +20,7 @@ interface Item {
 }
 
 interface Stat {
-  kind: "maintenance" | "leads";
+  kind: "maintenance" | "leads" | "messages";
   responded: number;
   median_minutes: number | null;
   on_time: number;
@@ -36,6 +36,7 @@ const LABEL: Record<Kind, string> = {
   deposit: "Deposit statement due",
   alert_question: "Owner asked a question",
   alert_decision: "Owner decision pending",
+  message: "Unanswered message",
 };
 
 // What one click does for each kind (all simple updates staff already has rights to).
@@ -45,6 +46,7 @@ const ACTION: Partial<Record<Kind, { label: string; run: (id: string) => Promise
   owner: { label: "I nudged them", run: (id) => supabase.from("work_orders").update({ updated_at: new Date().toISOString() }).eq("id", id) },
   lead: { label: "Mark contacted", run: (id) => supabase.from("quote_requests").update({ status: "contacted" }).eq("id", id) },
   alert_decision: { label: "I nudged them", run: (id) => supabase.from("owner_alerts").update({ updated_at: new Date().toISOString() }).eq("id", id) },
+  message: { label: "No reply needed", run: (id) => supabase.from("message_threads").update({ status: "closed" }).eq("id", id) },
   application: { label: "Start screening", run: (id) => supabase.from("rental_applications").update({ status: "screening" }).eq("id", id) },
 };
 
@@ -148,7 +150,7 @@ export default function WaitingOnYou() {
         </ul>
         <p className="muted" style={{ fontSize: ".82rem", marginTop: 10 }}>
           Targets: emergency requests acknowledged within 1 hour, others within 8; open repairs updated every 3 days (urgent:
-          daily); owners nudged after 2 days on a bid or alert (or by its decide-by date); owner questions answered within a day; leads answered within a day; deposit statements 21 days after move-out.
+          daily); owners nudged after 2 days on a bid or alert (or by its decide-by date); owner questions answered within a day; messages answered within 8 hours; leads answered within a day; deposit statements 21 days after move-out.
           Acknowledging a tenant's request emails them that a person has it.
         </p>
       </div>
@@ -191,6 +193,14 @@ function ResponseStats({ stats, error }: { stats: { d30: Stat[]; d90: Stat[] } |
       <div>
         <span>Leads · 90 days</span>
         {line(stats.d90, "leads")}
+      </div>
+      <div>
+        <span>Messages · 30 days</span>
+        {line(stats.d30, "messages")}
+      </div>
+      <div>
+        <span>Messages · 90 days</span>
+        {line(stats.d90, "messages")}
       </div>
     </div>
   );

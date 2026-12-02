@@ -129,6 +129,7 @@ export default function StaffOwner() {
           </p>
         </div>
         <div className="controls">
+          <a className="btn btn-ghost btn-sm" href={withBase(`/portal/messages?new=1&owner=${id}`)}>Message</a>
           <a className="btn btn-ghost btn-sm" href={withBase(`/portal/statements?${q}`)}>Statement</a>
           <a className="btn btn-ghost btn-sm" href={withBase(`/portal/trust-books?tab=ledgers&${q}`)}>Owner ledger</a>
           <a className="btn btn-ghost btn-sm" href={withBase(`/portal/tax?${q}`)}>Tax summary</a>

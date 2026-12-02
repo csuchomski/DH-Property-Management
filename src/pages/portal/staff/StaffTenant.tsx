@@ -141,6 +141,9 @@ export default function StaffTenant() {
             )}
           </p>
         </div>
+        <div className="controls">
+          <a className="btn btn-ghost btn-sm" href={withBase(`/portal/messages?new=1&tenant=${t.id}`)}>Message</a>
+        </div>
       </div>
 
       <div className="stats">

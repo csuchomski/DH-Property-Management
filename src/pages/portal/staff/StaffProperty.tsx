@@ -156,6 +156,11 @@ export default function StaffProperty() {
           </p>
         </div>
         <div className="controls">
+          {p.owners && (
+            <a className="btn btn-ghost btn-sm" href={withBase(`/portal/messages?new=1&owner=${p.owners.id}&property=${p.id}`)}>
+              Message owner
+            </a>
+          )}
           <a className="btn btn-ghost btn-sm" href={ledgerHref}>Ledger</a>
           <a className="btn btn-ghost btn-sm" href={withBase(`/portal/work-orders`)}>Work orders</a>
         </div>
