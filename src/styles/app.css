@@ -322,3 +322,24 @@ fieldset.checks .check{min-width:150px}
 .notify-option small{display:block;color:#6C7C8D;font-size:.85rem;margin-top:2px}
 .digest-preview{margin-top:12px;background:#FBFAF7;border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;font-size:.92rem}
 .digest-preview p{margin:0 0 8px}
+/* Waiting on you */
+.queue{list-style:none;margin:6px 0 0;padding:0}
+.queue li{display:grid;grid-template-columns:12px 1fr auto auto;gap:6px 14px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.queue li:first-child{border-top:none}
+.q-dot{width:10px;height:10px;border-radius:50%;background:#3E8E6B}
+.q-soon .q-dot{background:#E0A526}
+.q-late .q-dot{background:#B5452B}
+.q-late{background:#FCF3F0}
+.q-main{display:flex;flex-direction:column;min-width:0}
+.q-kind{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7C8A99}
+.q-main b{color:var(--ink);overflow-wrap:anywhere}
+.q-detail{font-size:.85rem}
+.q-time{display:flex;flex-direction:column;text-align:right;font-size:.85rem;white-space:nowrap}
+.q-late .q-time b{color:#B5452B}
+.q-soon .q-time b{color:#8A6410}
+.q-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){
+  .queue li{grid-template-columns:12px 1fr}
+  .q-time{grid-column:2;text-align:left;flex-direction:row;gap:8px}
+  .q-actions{grid-column:2;justify-content:flex-start}
+}

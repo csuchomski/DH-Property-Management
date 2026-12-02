@@ -151,6 +151,16 @@ ledger keeps a balance for each owner (receipts minus disbursements on their pro
   buttons. Setting the status to Listed publishes it on the Rentals page with those details.
 - **Maps**: property and unit pages show a Google map of the address (no API key needed).
 
+## Response-time tracker
+
+The staff Today page opens with **Waiting on you**: everything that needs a response, red when late, yellow when
+due soon, green when on track, with one-click actions (Acknowledge, Still on track, I nudged them, Mark contacted,
+Start screening). Targets: emergency requests acknowledged within 1 hour, others within 8; open repairs updated
+every 3 days (urgent: daily); owners nudged after 2 days on a bid; leads answered within a day; deposit statements
+21 days after move-out. Acknowledging a tenant's request emails them that a person has it. Below the list: median
+first-response time and on-time share for maintenance and leads over 30 and 90 days (`staff_queue()`,
+`response_stats()`).
+
 ## Security
 
 - Every table has row level security; owners see only their own records, tenants only their own lease, and

@@ -4,6 +4,7 @@ import { Loading, WorkOrderTag } from "../../../components/Status";
 import { fullDate, money, shortDate, todayISO } from "../../../lib/format";
 import { supabase } from "../../../lib/supabase";
 import { useQuery } from "../../../lib/useQuery";
+import WaitingOnYou from "./WaitingOnYou";
 
 interface Lead {
   id: string;
@@ -67,10 +68,11 @@ export default function StaffToday() {
           </p>
         </div>
       </div>
+      <WaitingOnYou />
       <Loading error={data.error} loading={data.loading && !d} />
       {d && (
         <>
-          <div className="stats">
+          <div className="stats" style={{ marginTop: 18 }}>
             <div>
               <span>New quote requests</span>
               <b>{d.quotes.length}</b>
