@@ -7,7 +7,7 @@ import { CATEGORY_LABEL, SCHEDULE_E, isIncome } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 
 const lineFor = (category: string): number | string => {
-  if (["owner_contribution", "management_fee", "owner_distribution"].includes(category)) return "transfer";
+  if (["owner_contribution", "management_fee", "owner_distribution", "mortgage_payment"].includes(category)) return "transfer";
   if (["rent", "late_fee", "other_income"].includes(category)) return 3;
   return SCHEDULE_E.find((l) => l.categories.includes(category))?.line ?? 19;
 };
@@ -54,6 +54,7 @@ export default function TaxSummary() {
     const total = Math.round((lines.reduce((a, b) => a + b, 0) + fee) * 100) / 100;
     return { id: p.id, address: p.address, rents, fee, lines, total, income: Math.round((rents - total) * 100) / 100 };
   });
+  const mortgagePaid = sum(rows.filter((t) => t.category === "mortgage_payment"));
   const tot = (f: (c: (typeof cols)[number]) => number) => Math.round(cols.reduce((s, c) => s + f(c), 0) * 100) / 100;
   const years = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i);
 
@@ -165,6 +166,13 @@ export default function TaxSummary() {
           Covers only what passed through our books. Mortgage interest (line 12), and any insurance or property tax you
           paid directly, come from your own records. Line 18, depreciation, is left to your CPA. Not tax advice.
         </p>
+        {mortgagePaid > 0 && (
+          <p className="notice" style={{ marginTop: 10 }}>
+            We paid {acct(mortgagePaid)} toward your mortgage from your trust balance in {year}. That isn't listed as an
+            expense above: only the interest is deductible, and your lender's Form 1098 shows the amount for line 12. Any
+            property tax or insurance paid through the lender's escrow is also on that form.
+          </p>
+        )}
       </div>
     </>
   );

@@ -566,6 +566,8 @@ function payeeOptions(refs: Refs, v: Record<string, string>): Option[] {
       return ownerName ? asNames([ownerName]) : [];
     case "management_fee":
       return asNames(["DH Property Management"]);
+    case "mortgage_payment":
+      return []; // the lender: type it under "Someone else…"
     default:
       return INCOME.includes(v.category) ? tenants() : vendors;
   }

@@ -116,10 +116,10 @@ export const EXPENSE_CATEGORIES = [
   "advertising", "legal_professional", "insurance", "taxes", "other",
 ] as const;
 // Money moving in or out of trust that is neither income nor an expense.
-export const TRANSFER_CATEGORIES = ["owner_contribution", "management_fee", "owner_distribution"] as const;
+export const TRANSFER_CATEGORIES = ["owner_contribution", "management_fee", "owner_distribution", "mortgage_payment"] as const;
 
 export const RECEIPT_CATEGORIES = [...INCOME_CATEGORIES, "owner_contribution"] as const;
-export const DISBURSEMENT_CATEGORIES = [...EXPENSE_CATEGORIES, "management_fee", "owner_distribution"] as const;
+export const DISBURSEMENT_CATEGORIES = [...EXPENSE_CATEGORIES, "management_fee", "owner_distribution", "mortgage_payment"] as const;
 
 export const isIncome = (c: string) => (INCOME_CATEGORIES as readonly string[]).includes(c);
 export const isExpense = (c: string) => (EXPENSE_CATEGORIES as readonly string[]).includes(c);
@@ -141,6 +141,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   owner_contribution: "Owner contribution",
   management_fee: "Management fee to DH",
   owner_distribution: "Owner payout",
+  mortgage_payment: "Mortgage payment (for owner)",
 };
 
 // Schedule E line for each category. Management fees (line 11) are computed, not stored.
