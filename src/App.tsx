@@ -39,7 +39,7 @@ const StaffCalendar = lazy(() => import("./pages/portal/staff/StaffCalendar"));
 const StaffTrust = lazy(() => import("./pages/portal/staff/StaffTrust"));
 const SampleReports = lazy(() => import("./pages/site/SampleReports"));
 const staff = () => import("./pages/portal/staff/StaffRecords");
-const StaffAccounts = lazy(() => staff().then((m) => ({ default: m.StaffAccounts })));
+const StaffAccounts = lazy(() => import("./pages/portal/staff/StaffAccounts"));
 const StaffLeads = lazy(() => staff().then((m) => ({ default: m.StaffLeads })));
 const StaffLeases = lazy(() => import("./pages/portal/staff/StaffLeases"));
 const StaffLease = lazy(() => import("./pages/portal/staff/StaffLease"));

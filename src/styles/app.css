@@ -473,3 +473,30 @@ button.photo{border:none;padding:0;cursor:pointer;font:inherit}
 .doc-dialog-in{width:min(1100px,100%);max-height:100%;display:grid;gap:8px;position:relative}
 .doc-close{justify-self:end;background:#fff}
 @media(max-width:600px){.doc-dialog{padding:6px}}
+
+/* Accounts */
+.acct-list{list-style:none;margin:0;padding:0}
+.acct{border-bottom:1px solid #EDE9E0}
+.acct.open{background:#FBF8F1;border:1px solid var(--amber);border-radius:var(--r-md);margin:6px -10px;padding:0 10px}
+.acct-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0}
+.acct-who{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.acct-name b{font-size:1rem;color:var(--ink)}
+.acct-who .tag{justify-self:start}
+.acct-what{font-size:.93rem;color:var(--ink)}
+.acct-warn{color:#8A6410}
+.acct-saved{margin:4px 0 0;padding:4px 10px;justify-self:start}
+.acct-editor{border-top:1px solid #EADFC6;padding:14px 0 16px;display:grid;gap:12px}
+.acct-editor h3{margin:0;font-size:1rem}
+.acct-email{font-family:inherit;color:var(--pine)}
+.access-pick{border:none;padding:0;margin:0}
+.access-pick legend{font-weight:600;font-size:.9rem;color:var(--ink);margin-bottom:8px;padding:0}
+.access-options{display:grid;gap:8px}
+@media(min-width:800px){.access-options{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.access-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;background:#fff;cursor:pointer}
+.access-opt.on{border-color:var(--pine);box-shadow:0 0 0 1px var(--pine);background:#F3F8F5}
+.access-opt.off{opacity:.5;cursor:default}
+.access-opt input{margin-top:3px}
+.access-opt span{display:grid;gap:2px}
+.access-opt small{color:#6C7C8D;font-size:.8rem;line-height:1.35}
+.acct-editor .field{max-width:560px}
+@media(max-width:600px){.acct-row{flex-wrap:wrap}.acct.open{margin:6px -6px;padding:0 6px}}

@@ -803,37 +803,3 @@ export function StaffLeads() {
   );
 }
 
-const ROLE_OPTIONS: Option[] = [
-  { value: "owner", label: "Owner" },
-  { value: "tenant", label: "Tenant" },
-  { value: "staff", label: "Staff" },
-];
-
-export function StaffAccounts() {
-  return (
-    <WithRefs>
-      {(refs) => (
-        <>
-          <Head
-            title="Accounts"
-            sub="Everyone who has signed in. Owners and tenants link themselves automatically when their email matches a record; use this to fix the ones that don't, or to add staff."
-          />
-          <ResourceTable
-            table="profiles"
-            title="Sign-in accounts"
-            canCreate={false}
-            canDelete={false}
-            order={[{ column: "created_at", ascending: false }]}
-            columns={[
-              { key: "email", label: "Email", form: false },
-              { key: "full_name", label: "Name" },
-              { key: "role", label: "Role", options: ROLE_OPTIONS, render: (r) => (r.role ? String(r.role) : <span className="tag warn">Not linked</span>) },
-              { key: "owner_id", label: "Owner record", options: refs.owners, hint: "Required when the role is Owner." },
-              { key: "tenant_id", label: "Tenant record", options: refs.tenants, hint: "Required when the role is Tenant." },
-            ]}
-          />
-        </>
-      )}
-    </WithRefs>
-  );
-}
