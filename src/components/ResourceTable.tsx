@@ -17,6 +17,9 @@ export interface Column {
   formLabel?: string; // label in the edit form, when the list column shows something broader
   type?: "text" | "number" | "money" | "date" | "bool" | "textarea" | "select";
   options?: Option[];
+  // Options that depend on other fields in the form (e.g. units of the chosen property).
+  // A value that drops out of the list when a field it depends on changes is cleared.
+  optionsFor?: (values: Record<string, string>) => Option[];
   required?: boolean;
   hint?: string;
   placeholder?: string;
@@ -71,6 +74,8 @@ export default function ResourceTable(props: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  // Current values of the form's dropdowns, so dependent lists can follow them.
+  const [picks, setPicks] = useState<Record<string, string>>({});
 
   const rows = useQuery<Row[]>(async () => {
     let q = supabase.from(table).select(select);
@@ -84,6 +89,29 @@ export default function ResourceTable(props: Props) {
 
   const listCols = columns.filter((c) => c.list !== false);
   const formCols = columns.filter((c) => c.form !== false);
+  const selectCols = formCols.filter((c) => c.options || c.optionsFor);
+  const optionsOf = (c: Column, vals: Record<string, string>) => (c.optionsFor ? c.optionsFor(vals) : c.options ?? []);
+
+  // Clear dependent picks that are no longer valid (a few passes covers chains like property -> unit -> lease).
+  function settle(vals: Record<string, string>) {
+    const next = { ...vals };
+    for (let pass = 0; pass < 3; pass++)
+      for (const c of selectCols)
+        if (c.optionsFor && next[c.key] && !c.optionsFor(next).some((o) => o.value === next[c.key])) next[c.key] = "";
+    return next;
+  }
+
+  function startEditing(target: Row | "new") {
+    const vals: Record<string, string> = {};
+    for (const c of selectCols) {
+      const v = target === "new" ? c.default : target[c.key];
+      vals[c.key] = v === null || v === undefined ? "" : String(v);
+    }
+    setPicks(settle(vals));
+    setOk(null);
+    setError(null);
+    setEditing(target);
+  }
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -134,11 +162,7 @@ export default function ResourceTable(props: Props) {
         {canCreate && !editing && (
           <button
             className="btn btn-primary btn-xs"
-            onClick={() => {
-              setOk(null);
-              setError(null);
-              setEditing("new");
-            }}
+            onClick={() => startEditing("new")}
           >
             {props.createLabel ?? "Add"}
           </button>
@@ -158,11 +182,16 @@ export default function ResourceTable(props: Props) {
                 const dv = v === null || v === undefined ? "" : String(v);
                 return (
                   <Field key={c.key} label={(c.formLabel ?? c.label) + (c.required ? "" : " (optional)")} hint={c.hint}>
-                    {c.options ? (
-                      <select name={c.key} defaultValue={dv} required={c.required}>
-                        {!c.required && <option value="">—</option>}
-                        {c.required && dv === "" && <option value="">Choose…</option>}
-                        {c.options.map((o) => (
+                    {c.options || c.optionsFor ? (
+                      <select
+                        name={c.key}
+                        value={picks[c.key] ?? ""}
+                        required={c.required}
+                        onChange={(e) => setPicks((p) => settle({ ...p, [c.key]: e.target.value }))}
+                      >
+                        {!c.required && <option value="">{c.placeholder ?? "—"}</option>}
+                        {c.required && !picks[c.key] && <option value="">Choose…</option>}
+                        {optionsOf(c, picks).map((o) => (
                           <option key={o.value} value={o.value}>
                             {o.label}
                           </option>
@@ -236,9 +265,7 @@ export default function ResourceTable(props: Props) {
                     <button
                       className="link-btn"
                       onClick={() => {
-                        setOk(null);
-                        setError(null);
-                        setEditing(r);
+                        startEditing(r);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
                     >

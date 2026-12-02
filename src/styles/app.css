@@ -83,7 +83,7 @@
 .link-btn{background:none;border:none;color:var(--pine);font:inherit;font-weight:600;cursor:pointer;padding:0}
 
 .app .form{margin-top:10px;max-width:none}
-.app .form .row{grid-template-columns:1fr}
+.app .form .row{grid-template-columns:1fr;align-items:start}
 @media(min-width:640px){.app .form .row{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 .app .field input,.app .field select,.app .field textarea{padding:9px 11px;font-size:.95rem}
 .app .field{font-size:.88rem}

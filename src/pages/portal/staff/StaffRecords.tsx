@@ -324,17 +324,58 @@ const CATEGORY_OPTIONS: Option[] = [
   ...DISBURSEMENT_CATEGORIES.map((c) => ({ value: c, label: `Disbursement · ${CATEGORY_LABEL[c]}` })),
 ];
 
-// Pick the unit (or lease) and the property is filled in; property alone = common area.
+// Every entry belongs to a property; a unit (and, for rent, a lease) narrows it down.
+// Picking a lease fills in its unit. No unit = whole property / common area.
 function deriveLocation(refs: Refs, v: Record<string, unknown>) {
   const out = { ...v };
+  if (!out.property_id) throw new Error("Choose the property.");
   if (out.lease_id && !out.unit_id) out.unit_id = refs.leaseUnit.get(out.lease_id as string) ?? null;
-  if (out.unit_id) {
-    const prop = refs.unitProperty.get(out.unit_id as string);
-    if (out.property_id && out.property_id !== prop) throw new Error("That unit belongs to a different property.");
-    out.property_id = prop;
-  }
-  if (!out.property_id) throw new Error("Choose a unit, or a property for common-area items.");
+  if (out.unit_id && refs.unitProperty.get(out.unit_id as string) !== out.property_id)
+    throw new Error("That unit belongs to a different property.");
+  if (out.lease_id && out.unit_id && refs.leaseUnit.get(out.lease_id as string) !== out.unit_id)
+    throw new Error("That lease is for a different unit.");
   return out;
+}
+
+// Property (required) -> unit -> lease, each list narrowed by the one before it.
+// `properties` is the list to offer, e.g. only the owner chosen in a page filter.
+function locationColumns(
+  refs: Refs,
+  properties: Option[],
+  opts: { lease?: boolean; unitHint?: string } = {},
+): Column[] {
+  const cols: Column[] = [
+    {
+      key: "property_id",
+      label: "Property",
+      options: properties,
+      required: true,
+      default: properties.length === 1 ? properties[0].value : undefined,
+      list: false,
+    },
+    {
+      key: "unit_id",
+      label: "Unit",
+      list: false,
+      placeholder: "Whole property / common area",
+      optionsFor: (v) => refs.units.filter((u) => v.property_id && refs.unitProperty.get(u.value) === v.property_id),
+      hint: opts.unitHint ?? "Leave on Whole property for common-area costs like lawn care, snow or the roof.",
+    },
+  ];
+  if (opts.lease)
+    cols.push({
+      key: "lease_id",
+      label: "Lease",
+      list: false,
+      placeholder: "No lease",
+      optionsFor: (v) =>
+        refs.leases.filter((l) => {
+          const unit = refs.leaseUnit.get(l.value);
+          return v.unit_id ? unit === v.unit_id : !!v.property_id && refs.unitProperty.get(unit ?? "") === v.property_id;
+        }),
+      hint: "For rent, late fees and deposits, pick the lease. Its unit fills in.",
+    });
+  return cols;
 }
 
 export function StaffTransactions() {
@@ -408,9 +449,13 @@ function MonthLedger({ refs, from, month, owner, property }: { refs: Refs; from:
       form: false,
       render: (r) => (r.unit_id ? unitLabel.get(r.unit_id as string) : `${propLabel.get(r.property_id as string)} — common`),
     },
-    { key: "lease_id", label: "Lease", options: refs.leases, list: false, hint: "For rent and late fees, pick the lease; unit and property fill in." },
-    { key: "unit_id", label: "Unit", options: refs.units, list: false },
-    { key: "property_id", label: "Property", options: refs.properties, list: false, hint: "Only needed for common-area items." },
+    ...locationColumns(
+      refs,
+      refs.properties.filter(
+        (p) => (!owner || refs.propertyOwner.get(p.value) === owner) && (!property || p.value === property),
+      ),
+      { lease: true },
+    ),
     {
       key: "vendor_id",
       label: "Vendor",
@@ -427,6 +472,7 @@ function MonthLedger({ refs, from, month, owner, property }: { refs: Refs; from:
   ];
   return (
     <ResourceTable
+      key={`${owner}|${property}`}
       table="transactions"
       title="Transactions"
       createLabel="Record a transaction"
@@ -514,8 +560,7 @@ export function StaffWorkOrders() {
                   ),
                 },
                 { key: "opened_on", label: "Opened", type: "date", required: true, default: todayISO(), list: false },
-                { key: "unit_id", label: "Unit", options: refs.units, list: false, hint: "Leave blank for common areas and pick the property." },
-                { key: "property_id", label: "Property", options: refs.properties, list: false },
+                ...locationColumns(refs, refs.properties, { unitHint: "Leave on Whole property for common areas." }),
                 {
                   key: "where",
                   label: "Where",
