@@ -322,8 +322,8 @@
   .contact-big{font-family:var(--display);font-weight:600;font-size:1.25rem;color:var(--ink);overflow-wrap:anywhere}
   .contact-grid{display:grid;gap:36px;margin-top:clamp(40px,6vw,64px)}
   @media(min-width:900px){.contact-grid{grid-template-columns:1.35fr 1fr;gap:48px}}
-  .who{border:0;margin:18px 0 0;padding:0;min-width:0}
-  .who legend{font-weight:600;color:var(--ink);margin-bottom:10px;padding:0}
+  .who-pick{border:0;margin:18px 0 0;padding:0;min-width:0}
+  .who-pick legend{font-weight:600;color:var(--ink);margin-bottom:10px;padding:0}
   .who-opts{display:flex;flex-wrap:wrap;gap:8px}
   .who-opts button{font:inherit;font-size:.93rem;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
   .who-opts button:hover{border-color:var(--ink)}

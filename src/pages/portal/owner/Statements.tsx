@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { useOwnerSelection } from "../../../components/OwnerPicker";
 import { Loading } from "../../../components/Status";
 import { acct, money, monthLabel, nextMonth, pct, shortDate } from "../../../lib/format";
-import { currentLease, loadPortfolio, loadTransactions, loadTrustPosition, managementFee, sum, summarizeByProperty } from "../../../lib/portfolio";
+import { currentLease, tenantNames, loadPortfolio, loadTransactions, loadTrustPosition, managementFee, sum, summarizeByProperty } from "../../../lib/portfolio";
 import { CATEGORY_LABEL, isOutflow, isIncome } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
 import { InvoiceLinks, useInvoices } from "../../../components/Invoices";
@@ -48,6 +48,13 @@ export default function Statements() {
   const net = Math.round((collected - operating - fee) * 100) / 100;
   const units = portfolio.data?.properties.flatMap((p) => p.units) ?? [];
   const unitLabel = new Map(units.map((u) => [u.id, u.label]));
+  // Who paid: the recorded payer, else the tenants on that unit's lease covering the date.
+  const payer = (t: (typeof rows)[number]) => {
+    if (t.payee_payer) return t.payee_payer;
+    const u = t.unit_id ? units.find((x) => x.id === t.unit_id) : null;
+    const l = u?.leases.find((x) => x.start_date <= t.txn_date && (!x.end_date || x.end_date >= t.txn_date));
+    return tenantNames(l ?? null) || "—";
+  };
   const deposits = units.map(currentLease).reduce((s, l) => s + (l ? Number(l.deposit) : 0), 0);
 
   const where = (t: (typeof rows)[number]) => {
@@ -121,7 +128,7 @@ export default function Statements() {
           <div className="card">
             <h2>Cash activity by property</h2>
             <div className="tbl-wrap">
-              <table className="tbl">
+              <table className="tbl stack">
                 <thead>
                   <tr>
                     <th>Property</th>
@@ -134,21 +141,21 @@ export default function Statements() {
                 <tbody>
                   {byProperty.map((p) => (
                     <tr key={p.property.id}>
-                      <td>
+                      <td className="lead">
                         {p.property.address}, {p.property.city}
                       </td>
-                      <td className="n">{acct(p.collected)}</td>
-                      <td className="n neg">{acct(p.operating, true)}</td>
-                      <td className="n neg">{acct(p.fee, true)}</td>
-                      <td className="n">{acct(p.net)}</td>
+                      <td className="n" data-label="Collected">{acct(p.collected)}</td>
+                      <td className={p.operating ? "n neg" : "n"} data-label="Operating">{acct(p.operating, true)}</td>
+                      <td className={p.fee ? "n neg" : "n"} data-label="Mgmt fee">{acct(p.fee, true)}</td>
+                      <td className="n" data-label="Net">{acct(p.net)}</td>
                     </tr>
                   ))}
                   <tr className="total">
-                    <td>Total</td>
-                    <td className="n">{acct(collected)}</td>
-                    <td className="n">{acct(operating, true)}</td>
-                    <td className="n">{acct(fee, true)}</td>
-                    <td className="n">{acct(net)}</td>
+                    <td className="lead">Total</td>
+                    <td className="n" data-label="Collected">{acct(collected)}</td>
+                    <td className="n" data-label="Operating">{acct(operating, true)}</td>
+                    <td className="n" data-label="Mgmt fee">{acct(fee, true)}</td>
+                    <td className="n" data-label="Net">{acct(net)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -158,7 +165,7 @@ export default function Statements() {
           <div className="card">
             <h2>Receipts</h2>
             <div className="tbl-wrap">
-              <table className="tbl">
+              <table className="tbl stack">
                 <thead>
                   <tr>
                     <th>Date</th>
@@ -172,17 +179,17 @@ export default function Statements() {
                 <tbody>
                   {receipts.map((t) => (
                     <tr key={t.id}>
-                      <td>{shortDate(t.txn_date)}</td>
-                      <td>{where(t)}</td>
-                      <td>{t.payee_payer ?? "—"}</td>
-                      <td>{CATEGORY_LABEL[t.category] ?? t.category}</td>
-                      <td>{t.method ?? "—"}</td>
-                      <td className="n">{acct(Number(t.amount))}</td>
+                      <td className="lead">{shortDate(t.txn_date)}<span className="sm-only"> &middot; {where(t)}</span></td>
+                      <td className="hide-sm">{where(t)}</td>
+                      <td data-label="Tenant">{payer(t)}</td>
+                      <td data-label="Type">{CATEGORY_LABEL[t.category] ?? t.category}</td>
+                      <td data-label="Method">{t.method ?? "—"}</td>
+                      <td className="n" data-label="Amount">{acct(Number(t.amount))}</td>
                     </tr>
                   ))}
                   <tr className="total">
-                    <td colSpan={5}>Total receipts</td>
-                    <td className="n">{acct(collected)}</td>
+                    <td colSpan={5} className="lead">Total receipts</td>
+                    <td className="n" data-label="Amount">{acct(collected)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -191,8 +198,11 @@ export default function Statements() {
 
           <div className="card">
             <h2>Disbursements</h2>
+            {disb.length === 0 ? (
+              <p className="muted">No bills were paid for your properties this month.</p>
+            ) : (
             <div className="tbl-wrap">
-              <table className="tbl" style={{ minWidth: 760 }}>
+              <table className="tbl stack" style={{ minWidth: 760 }}>
                 <thead>
                   <tr>
                     <th>Date</th>
@@ -208,23 +218,24 @@ export default function Statements() {
                 <tbody>
                   {disb.map((t) => (
                     <tr key={t.id}>
-                      <td>{shortDate(t.txn_date)}</td>
-                      <td>{where(t)}</td>
-                      <td>{CATEGORY_LABEL[t.category] ?? t.category}</td>
-                      <td>{t.description ?? ""}</td>
-                      <td>{t.payee_payer ?? ""}</td>
-                      <td>{t.reference ?? ""}</td>
-                      <td>{(invoices.byTxn.get(t.id) ?? []).length ? <InvoiceLinks docs={invoices.byTxn.get(t.id)!} /> : <span className="muted">—</span>}</td>
-                      <td className="n">{acct(Number(t.amount))}</td>
+                      <td className="lead">{shortDate(t.txn_date)}<span className="sm-only"> &middot; {where(t)}</span></td>
+                      <td className="hide-sm">{where(t)}</td>
+                      <td data-label="Category">{CATEGORY_LABEL[t.category] ?? t.category}</td>
+                      <td data-label="Description">{t.description ?? ""}</td>
+                      <td data-label="Vendor">{t.payee_payer ?? ""}</td>
+                      <td data-label="Ref">{t.reference ?? ""}</td>
+                      <td data-label="Invoice">{(invoices.byTxn.get(t.id) ?? []).length ? <InvoiceLinks docs={invoices.byTxn.get(t.id)!} /> : <span className="muted">—</span>}</td>
+                      <td className="n" data-label="Amount">{acct(Number(t.amount))}</td>
                     </tr>
                   ))}
                   <tr className="total">
-                    <td colSpan={7}>Total disbursements</td>
-                    <td className="n">{acct(operating)}</td>
+                    <td colSpan={7} className="lead">Total disbursements</td>
+                    <td className="n" data-label="Amount">{acct(operating)}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
+            )}
             <p className="muted" style={{ fontSize: ".85rem", marginTop: 8 }}>
               Vendor invoices pass through at cost, and the invoice itself is attached to each bill: click Invoice to see it.
               Nothing above carries a markup, coordination fee or trip charge.
@@ -240,7 +251,7 @@ export default function Statements() {
             Money moved in or out of your trust balance. These are not income or expenses.
           </p>
           <div className="tbl-wrap">
-            <table className="tbl">
+            <table className="tbl stack">
               <thead>
                 <tr>
                   <th>Date</th>
@@ -253,11 +264,11 @@ export default function Statements() {
               <tbody>
                 {transfers.map((t) => (
                   <tr key={t.id}>
-                    <td>{shortDate(t.txn_date)}</td>
-                    <td>{CATEGORY_LABEL[t.category] ?? t.category}</td>
-                    <td>{t.properties.address}</td>
-                    <td>{t.reference ?? ""}</td>
-                    <td className={t.kind === "receipt" ? "n" : "n neg"}>{acct(Number(t.amount), t.kind !== "receipt")}</td>
+                    <td className="lead">{shortDate(t.txn_date)}<span className="sm-only"> &middot; {CATEGORY_LABEL[t.category] ?? t.category}</span></td>
+                    <td className="hide-sm">{CATEGORY_LABEL[t.category] ?? t.category}</td>
+                    <td data-label="Property">{t.properties.address}</td>
+                    <td data-label="Ref">{t.reference ?? ""}</td>
+                    <td data-label="Amount" className={t.kind === "receipt" ? "n" : "n neg"}>{acct(Number(t.amount), t.kind !== "receipt")}</td>
                   </tr>
                 ))}
               </tbody>

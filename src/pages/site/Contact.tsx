@@ -140,7 +140,7 @@ export default function Contact() {
           <div className="contact-grid">
             <div>
               <h2>Send us a message</h2>
-              <fieldset className="who">
+              <fieldset className="who-pick">
                 <legend>I am…</legend>
                 <div className="who-opts">
                   {WHO.map((w) => (

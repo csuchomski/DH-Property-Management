@@ -648,3 +648,30 @@ button.photo{border:none;padding:0;cursor:pointer;font:inherit}
 .perf-bench td:first-child{min-width:150px}
 @media(max-width:600px){.perf-bench .muted.sm{display:none}.perf-bench th:nth-child(2),.perf-bench td:nth-child(2){display:none}.perf-bench td:first-child{min-width:0}}
 .perf-bench td:first-child{white-space:normal;overflow-wrap:anywhere}
+
+/* Phones: tables marked .stack turn each row into a small card (first cell as its heading,
+   the rest as label/value lines), so nothing hides off the right edge. */
+.sm-only{display:none}
+@media(max-width:640px){
+  .tbl.stack{min-width:0 !important;font-size:.9rem}
+  .tbl.stack thead{display:none}
+  .tbl.stack,.tbl.stack tbody,.tbl.stack tr{display:block;width:100%}
+  .tbl.stack tr{padding:10px 0;border-bottom:1px solid #EDE9E0}
+  .tbl.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border:0;padding:3px 2px;text-align:right;white-space:normal;overflow-wrap:anywhere}
+  .tbl.stack td::before{content:attr(data-label);color:#7C8A99;font-size:.8rem;font-weight:500;text-align:left;flex:none}
+  .tbl.stack td.lead{display:block;text-align:left;font-weight:600;color:var(--ink);padding-bottom:5px}
+  .tbl.stack td.lead::before,.tbl.stack td:not([data-label])::before{content:none}
+  .tbl.stack td:empty,.tbl.stack .hide-sm{display:none}
+  .tbl.stack .sm-only{display:inline}
+  .tbl.stack tr.total{border-top:2px solid var(--ink);border-bottom:0;background:#FBFAF7}
+  .tbl.stack tr.total td{border-top:0;background:none}
+}
+
+/* iPhone Safari draws month/date inputs wider than their box, so they ran under the
+   button beside them. Give them a set width and the same height as other inputs. */
+@supports (-webkit-touch-callout:none){
+  .app input[type=month],.app input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;min-height:42px;background:#fff;color:var(--ink)}
+  .app input[type=month]::-webkit-date-and-time-value,.app input[type=date]::-webkit-date-and-time-value{text-align:left}
+}
+.page-head .controls .field input[type=month]{width:11.5rem;max-width:100%;box-sizing:border-box}
+.page-head .controls > .btn{align-self:flex-end;min-height:40px}
