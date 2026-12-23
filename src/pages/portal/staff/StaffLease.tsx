@@ -270,7 +270,7 @@ function LeaseView({ d, reload }: { d: Data; reload: () => void }) {
         {d.txns.length === 0 && <p className="muted">Nothing recorded against this lease yet.</p>}
         {d.txns.length > 0 && (
           <div className="tbl-wrap">
-            <table className="tbl">
+            <table className="tbl stack">
               <thead>
                 <tr>
                   <th>Date</th>
@@ -282,13 +282,13 @@ function LeaseView({ d, reload }: { d: Data; reload: () => void }) {
               <tbody>
                 {d.txns.map((t) => (
                   <tr key={t.id}>
-                    <td>{fullDate(t.txn_date)}</td>
-                    <td>
+                    <td className="lead">{fullDate(t.txn_date)}</td>
+                    <td data-label="What">
                       {CATEGORY_LABEL[t.category as keyof typeof CATEGORY_LABEL] ?? t.category}
-                      {t.description ? <span className="muted"> · {t.description}</span> : null}
+                      {t.description ? <span className="muted td-desc">{t.description}</span> : null}
                     </td>
-                    <td>{t.payee_payer ?? "—"}</td>
-                    <td className={t.kind === "disbursement" ? "n neg" : "n"}>{acct(Number(t.amount), t.kind === "disbursement")}</td>
+                    <td data-label="From / to">{t.payee_payer ?? "—"}</td>
+                    <td data-label="Amount" className={t.kind === "disbursement" ? "n neg" : "n"}>{acct(Number(t.amount), t.kind === "disbursement")}</td>
                   </tr>
                 ))}
               </tbody>

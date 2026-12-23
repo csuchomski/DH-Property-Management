@@ -108,11 +108,11 @@ export default function StaffToday() {
               {d.wos.length === 0 && <p className="muted">All clear.</p>}
               {d.wos.map((w) => (
                 <div key={w.id} style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
                     <b style={{ color: "var(--ink)" }}>
                       {w.is_emergency && <span className="tag flag">Emergency</span>} {w.title}
                     </b>
-                    <WorkOrderTag status={w.status} />
+                    <span style={{ flex: "none" }}><WorkOrderTag status={w.status} /></span>
                   </div>
                   <p className="muted" style={{ fontSize: ".85rem" }}>
                     {w.number} &middot; {woPlace(w)} &middot; opened {shortDate(w.opened_on)}

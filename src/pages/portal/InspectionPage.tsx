@@ -264,7 +264,7 @@ function View({ d, staff, reload }: { d: Data; staff: boolean; reload: () => voi
                 </button>
                 <figcaption>
                   {ph.title}
-                  {staff && <button className="link-btn danger sm no-print" onClick={() => void staffDelete(ph).then(reload, (e: Error) => setError(e.message))}> Remove</button>}
+                  {staff && <button className="link-btn danger sm no-print" style={{ display: "block", marginTop: 2 }} onClick={() => void staffDelete(ph).then(reload, (e: Error) => setError(e.message))}>Remove</button>}
                 </figcaption>
               </figure>
             );
