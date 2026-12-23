@@ -372,7 +372,7 @@ export default function TenantMaintenance() {
         {requests.data?.length === 0 && <p className="muted">No requests yet.</p>}
         {!!requests.data?.length && (
           <div className="tbl-wrap">
-            <table className="tbl">
+            <table className="tbl stack">
               <thead>
                 <tr>
                   <th>#</th>
@@ -384,14 +384,17 @@ export default function TenantMaintenance() {
               <tbody>
                 {requests.data.map((w) => (
                   <tr key={w.id}>
-                    <td>{w.number}</td>
-                    <td>{shortDate(w.opened_on)}</td>
-                    <td>
+                    <td className="lead">
+                      {w.number}
+                      <span className="sm-only"> &middot; opened {shortDate(w.opened_on)}</span>
+                    </td>
+                    <td className="hide-sm">{shortDate(w.opened_on)}</td>
+                    <td className="wo-desc">
                       <b>{w.title}</b>
                       <div className="muted" style={{ fontSize: ".85rem" }}>{w.category}</div>
                       <PhotoStrip docs={(photos.data ?? []).filter((p) => p.work_order_id === w.id)} />
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <WorkOrderTag status={w.status} closedOn={w.closed_on ? shortDate(w.closed_on) : null} />{" "}
                       <PriorityTag priority={w.priority} />
                       <div style={{ marginTop: 6 }}>

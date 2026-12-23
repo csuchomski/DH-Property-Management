@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { useOwnerSelection } from "../../../components/OwnerPicker";
 import { Loading } from "../../../components/Status";
-import { acct } from "../../../lib/format";
+import { acct, money } from "../../../lib/format";
 import { loadPortfolio, loadTransactions, managementFee, sum, type TxnWithProperty } from "../../../lib/portfolio";
 import { CATEGORY_LABEL, SCHEDULE_E, isIncome } from "../../../lib/types";
 import { useQuery } from "../../../lib/useQuery";
@@ -104,14 +104,15 @@ export default function TaxSummary() {
   const afterFee = SCHEDULE_E.filter((l) => l.line > 11);
   const row = (l: (typeof SCHEDULE_E)[number]) => {
     const i = SCHEDULE_E.indexOf(l);
+    // Lines with nothing this year are left out on phones, where every line becomes its own block.
     return (
-      <tr key={l.line}>
-        <td>{l.line}</td>
-        <td>{l.label}</td>
+      <tr key={l.line} className={tot((c) => c.lines[i]) ? undefined : "zero-sm"}>
+        <td className="hide-sm">{l.line}</td>
+        <td className="lead"><span className="sm-only">Line {l.line} &middot; </span>{l.label}</td>
         {cols.map((c) => (
-          <td className="n" key={c.id}>{c.lines[i] ? acct(c.lines[i]) : "—"}</td>
+          <td className="n" key={c.id} data-label={c.address}>{c.lines[i] ? acct(c.lines[i]) : "—"}</td>
         ))}
-        <td className="n">{acct(tot((c) => c.lines[i]))}</td>
+        <td className="n" data-label="Total">{acct(tot((c) => c.lines[i]))}</td>
       </tr>
     );
   };
@@ -169,10 +170,10 @@ export default function TaxSummary() {
           {packetMsg && <p className="form-msg ok" style={{ marginTop: 10 }}>{packetMsg}</p>}
           <h3 style={{ marginTop: 18 }}>Form 1099-MISC</h3>
           <p className="sm">
-            We collected <b>{acct(rentsCollected)}</b> in rent and fees for you in {year}.{" "}
+            We collected <b>{money(rentsCollected)}</b> in rent and fees for you in {year}.{" "}
             {rentsCollected >= threshold
-              ? `That's over the ${acct(threshold)} reporting threshold, so we'll send you a Form 1099-MISC by January 31, ${year + 1}. It will appear on your Documents page.`
-              : `That's under the ${acct(threshold)} reporting threshold, so no Form 1099-MISC is required.`}{" "}
+              ? `That's over the ${money(threshold)} reporting threshold, so we'll send you a Form 1099-MISC by January 31, ${year + 1}. It will appear on your Documents page.`
+              : `That's under the ${money(threshold)} reporting threshold, so no Form 1099-MISC is required.`}{" "}
             We need your W-9 on file to send it: you can upload it from the <a href={withBase("/portal/documents")}>Documents</a> page.
           </p>
         </div>
@@ -181,7 +182,7 @@ export default function TaxSummary() {
       <div className="card">
         <h2>Schedule E worksheet</h2>
         <div className="tbl-wrap">
-          <table className="tbl" style={{ minWidth: 640 + cols.length * 90 }}>
+          <table className="tbl stack" style={{ minWidth: 640 + cols.length * 90 }}>
             <thead>
               <tr>
                 <th>Sch. E</th>
@@ -194,59 +195,62 @@ export default function TaxSummary() {
             </thead>
             <tbody>
               <tr>
-                <td>3</td>
-                <td>Rents received</td>
+                <td className="hide-sm">3</td>
+                <td className="lead"><span className="sm-only">Line 3 &middot; </span>Rents received</td>
                 {cols.map((c) => (
-                  <td className="n" key={c.id}>{acct(c.rents)}</td>
+                  <td className="n" key={c.id} data-label={c.address}>{acct(c.rents)}</td>
                 ))}
-                <td className="n">{acct(tot((c) => c.rents))}</td>
+                <td className="n" data-label="Total">{acct(tot((c) => c.rents))}</td>
               </tr>
               <tr className="group">
                 <td colSpan={3 + cols.length}>Expenses paid through us</td>
               </tr>
               {beforeFee.map(row)}
               <tr>
-                <td>11</td>
-                <td>Management fees</td>
+                <td className="hide-sm">11</td>
+                <td className="lead"><span className="sm-only">Line 11 &middot; </span>Management fees</td>
                 {cols.map((c) => (
-                  <td className="n" key={c.id}>{acct(c.fee)}</td>
+                  <td className="n" key={c.id} data-label={c.address}>{acct(c.fee)}</td>
                 ))}
-                <td className="n">{acct(tot((c) => c.fee))}</td>
+                <td className="n" data-label="Total">{acct(tot((c) => c.fee))}</td>
               </tr>
               {afterFee.map(row)}
               <tr className="total">
-                <td>20</td>
-                <td>Total expenses</td>
+                <td className="hide-sm">20</td>
+                <td className="lead"><span className="sm-only">Line 20 &middot; </span>Total expenses</td>
                 {cols.map((c) => (
-                  <td className="n" key={c.id}>{acct(c.total)}</td>
+                  <td className="n" key={c.id} data-label={c.address}>{acct(c.total)}</td>
                 ))}
-                <td className="n">{acct(tot((c) => c.total))}</td>
+                <td className="n" data-label="Total">{acct(tot((c) => c.total))}</td>
               </tr>
               <tr className="total">
-                <td />
-                <td>Income before depreciation</td>
+                <td className="hide-sm" />
+                <td className="lead">Income before depreciation</td>
                 {cols.map((c) => (
-                  <td className="n" key={c.id}>{acct(c.income)}</td>
+                  <td className="n" key={c.id} data-label={c.address}>{acct(c.income)}</td>
                 ))}
-                <td className="n">{acct(tot((c) => c.income))}</td>
+                <td className="n" data-label="Total">{acct(tot((c) => c.income))}</td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p className="muted sm-block" style={{ fontSize: ".85rem", marginTop: 8 }}>
+          Lines with nothing this year are left out on this screen size.
+        </p>
         <p className="muted" style={{ fontSize: ".85rem", marginTop: 8 }}>
           Covers only what passed through our books. Mortgage interest (line 12), and any insurance or property tax you
           paid directly, come from your own records. Line 18, depreciation, is left to your CPA. Not tax advice.
         </p>
         {capitalPaid > 0 && (
           <p className="notice" style={{ marginTop: 10 }}>
-            We paid {acct(capitalPaid)} for capital improvements (a new roof, furnace, appliances and the like) in {year}. Those
+            We paid {money(capitalPaid)} for capital improvements (a new roof, furnace, appliances and the like) in {year}. Those
             aren't deducted in one year: they're depreciated over time, so they're not in the lines above. Your CPA will set up
             the depreciation; the year-end packet lists each one with its invoice.
           </p>
         )}
         {mortgagePaid > 0 && (
           <p className="notice" style={{ marginTop: 10 }}>
-            We paid {acct(mortgagePaid)} toward your mortgage from your trust balance in {year}. That isn't listed as an
+            We paid {money(mortgagePaid)} toward your mortgage from your trust balance in {year}. That isn't listed as an
             expense above: only the interest is deductible, and your lender's Form 1098 shows the amount for line 12. Any
             property tax or insurance paid through the lender's escrow is also on that form.
           </p>

@@ -21,7 +21,7 @@ export default function TenantHome() {
       <div className="page-head">
         <div>
           <h1>My home</h1>
-          <p className="sub">Rent is due on the 1st. Questions? Call {SITE.phone}, weekdays 8 to 5.</p>
+          <p className="sub">Rent is due on the 1st. Questions? Call <a href={SITE.phoneHref}>{SITE.phone}</a> during office hours.</p>
         </div>
         <div className="controls">
           <a className="btn btn-primary btn-sm" href={withBase("/portal/maintenance")}>
@@ -91,9 +91,11 @@ export default function TenantHome() {
           {requests.data?.length === 0 && <p className="muted">No requests yet.</p>}
           {requests.data?.slice(0, 8).map((w) => (
             <div key={w.id} style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
                 <b style={{ color: "var(--ink)" }}>{w.title}</b>
-                <WorkOrderTag status={w.status} />
+                <span style={{ flex: "none" }}>
+                  <WorkOrderTag status={w.status} />
+                </span>
               </div>
               <p className="muted" style={{ fontSize: ".85rem" }}>
                 #{w.number} &middot; opened {shortDate(w.opened_on)}

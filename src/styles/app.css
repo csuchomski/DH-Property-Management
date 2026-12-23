@@ -38,7 +38,7 @@
   .side-scrim{position:fixed;inset:0;background:rgba(10,18,28,.45);z-index:40}
   .app-top-full{padding:0 16px}
 }
-@media(max-width:560px){.app-side .app-top .who > span{display:none}}
+@media(max-width:560px){.app-top .who > span{display:none}}
 .app-main h1{font-size:clamp(1.6rem,3.6vw,2.2rem)}
 .app-main .sub{color:#6C7C8D;margin-top:6px;font-size:.95rem}
 .page-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
@@ -580,7 +580,7 @@ button.photo{border:none;padding:0;cursor:pointer;font:inherit}
 .insp-add input{font:inherit;font-size:.88rem;padding:6px 9px;border:1px solid var(--line);border-radius:var(--r-sm);flex:1;min-width:160px}
 .insp-summary{white-space:pre-line}
 .inspection .stats .overall{font-size:1.05rem}
-.insp-photos{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.insp-photos{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .insp-photos figure{margin:0;display:grid;gap:4px}
 .photo-btn{border:1px solid var(--line);border-radius:var(--r-sm);padding:0;background:#F3F1EC;cursor:pointer;aspect-ratio:4/3;overflow:hidden;font:inherit;font-size:.8rem}
 .photo-btn img{width:100%;height:100%;object-fit:cover;display:block}
@@ -652,17 +652,23 @@ button.photo{border:none;padding:0;cursor:pointer;font:inherit}
 /* Phones: tables marked .stack turn each row into a small card (first cell as its heading,
    the rest as label/value lines), so nothing hides off the right edge. */
 .sm-only{display:none}
+.sm-block{display:none}
 @media(max-width:640px){
   .tbl.stack{min-width:0 !important;font-size:.9rem}
   .tbl.stack thead{display:none}
   .tbl.stack,.tbl.stack tbody,.tbl.stack tr{display:block;width:100%}
   .tbl.stack tr{padding:10px 0;border-bottom:1px solid #EDE9E0}
-  .tbl.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border:0;padding:3px 2px;text-align:right;white-space:normal;overflow-wrap:anywhere}
-  .tbl.stack td::before{content:attr(data-label);color:#7C8A99;font-size:.8rem;font-weight:500;text-align:left;flex:none}
+  .tbl.stack td{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;column-gap:10px;row-gap:4px;border:0;padding:3px 2px;text-align:right;white-space:normal;overflow-wrap:anywhere}
+  .tbl.stack td::before{content:attr(data-label);color:#7C8A99;font-size:.8rem;font-weight:500;text-align:left;flex:none;margin-right:auto}
   .tbl.stack td.lead{display:block;text-align:left;font-weight:600;color:var(--ink);padding-bottom:5px}
   .tbl.stack td.lead::before,.tbl.stack td:not([data-label])::before{content:none}
-  .tbl.stack td:empty,.tbl.stack .hide-sm{display:none}
+  .tbl.stack td:not([data-label]):not(.n){display:block;text-align:left}
+  .tbl.stack tr.group{padding:0;border-bottom:0}
+  .tbl.stack tr.group td{padding:8px 10px;margin-top:8px}
+  .tbl.stack td:empty,.tbl.stack td.hide-sm{display:none !important}
   .tbl.stack .sm-only{display:inline}
+  .tbl.stack tr.zero-sm{display:none}
+  .sm-block{display:block !important}
   .tbl.stack tr.total{border-top:2px solid var(--ink);border-bottom:0;background:#FBFAF7}
   .tbl.stack tr.total td{border-top:0;background:none}
 }
@@ -675,3 +681,22 @@ button.photo{border:none;padding:0;cursor:pointer;font:inherit}
 }
 .page-head .controls .field input[type=month]{width:11.5rem;max-width:100%;box-sizing:border-box}
 .page-head .controls > .btn{align-self:flex-end;min-height:40px}
+
+/* Phones: the owner/tenant tab bar is one row that scrolls sideways (the open tab is scrolled
+   into view), instead of wrapping into two or three rows above every page. */
+@media(max-width:640px){
+  .app-nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:28px;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+  .app-nav .wrap::-webkit-scrollbar{display:none}
+  .app-nav a{flex:none}
+}
+
+/* Phones: "This period vs typical" keeps the cost name readable; the "above typical" flag drops under the percent. */
+@media(max-width:600px){
+  .perf-bench{table-layout:fixed}
+  .perf-bench th:first-child{width:50%}
+  .perf-bench th:nth-child(3){width:26%}
+  .perf-bench td:first-child{overflow-wrap:normal}
+  .perf-bench td.n{white-space:normal}
+  .perf-bench .perf-over{display:block;width:max-content;margin:4px 0 0 auto}
+}

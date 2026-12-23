@@ -141,6 +141,13 @@ function Shell({ children, nav, side = false }: { children: React.ReactNode; nav
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
+  // On phones the tab bar is one sideways-scrolling row: keep the open tab in view.
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>(".app-nav .wrap");
+    const on = bar?.querySelector<HTMLElement>("a.active");
+    if (!bar || !on || bar.scrollWidth <= bar.clientWidth) return;
+    bar.scrollLeft = Math.max(0, on.offsetLeft - bar.offsetLeft - 16);
+  }, [pathname]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);

@@ -73,7 +73,7 @@ export default function OwnerWorkOrders() {
       <div className="card">
         <h2>Work order log</h2>
         <div className="tbl-wrap">
-          <table className="tbl" style={{ minWidth: 820 }}>
+          <table className="tbl stack" style={{ minWidth: 820 }}>
             <thead>
               <tr>
                 <th>WO</th>
@@ -90,11 +90,14 @@ export default function OwnerWorkOrders() {
             <tbody>
               {all.map((w) => (
                 <tr key={w.id}>
-                  <td>{w.number}</td>
-                  <td>{shortDate(w.opened_on)}</td>
-                  <td>{woPlace(w)}</td>
-                  <td>{w.category}</td>
-                  <td>
+                  <td className="lead">
+                    {w.number}
+                    <span className="sm-only"> &middot; {woPlace(w)} &middot; opened {shortDate(w.opened_on)}</span>
+                  </td>
+                  <td className="hide-sm">{shortDate(w.opened_on)}</td>
+                  <td className="hide-sm">{woPlace(w)}</td>
+                  <td className="hide-sm">{w.category}</td>
+                  <td className="wo-desc">
                     <b>{w.title}</b>
                     {w.description ? <>. {w.description}</> : null}
                     <PhotoStrip docs={(photos.data ?? []).filter((p) => p.work_order_id === w.id)} />
@@ -106,18 +109,18 @@ export default function OwnerWorkOrders() {
                       </ul>
                     )}
                   </td>
-                  <td>{w.vendor ?? "—"}</td>
-                  <td>
+                  <td data-label="Vendor">{w.vendor ?? "—"}</td>
+                  <td data-label="Response">
                     <PriorityTag priority={w.priority} />
                     {w.rule_id && <div className="rule-chip">{w.rule_id}</div>}
                   </td>
-                  <td>
+                  <td data-label="Status">
                     <WorkOrderTag status={w.status} closedOn={w.closed_on ? shortDate(w.closed_on) : null} />
                     <div style={{ marginTop: 6 }}>
                       <a className="sm" href={withBase(`/portal/messages?new=1&work_order=${w.id}`)}>Ask about this</a>
                     </div>
                   </td>
-                  <td className="n">
+                  <td className="n" data-label="Cost">
                     {w.cost !== null ? acct(Number(w.cost)) : w.bid_amount !== null ? <span className="muted">bid {acct(Number(w.bid_amount))}</span> : "—"}
                   </td>
                 </tr>

@@ -152,7 +152,7 @@ export default function OwnerOverview() {
           <div className="card">
             <h2>Rent roll</h2>
             <div className="tbl-wrap">
-              <table className="tbl" style={{ minWidth: 760 }}>
+              <table className="tbl stack" style={{ minWidth: 760 }}>
                 <thead>
                   <tr>
                     <th>Unit</th>
@@ -178,17 +178,20 @@ export default function OwnerOverview() {
                       const l = currentLease(u);
                       return (
                         <tr key={u.id}>
-                          <td>{u.label || "—"}</td>
-                          <td>{l ? tenantNames(l) || "—" : <span className="muted">Vacant</span>}</td>
-                          <td>
+                          <td className="lead">
+                            {u.label || "—"}
+                            <span className="sm-only"> &middot; {l ? tenantNames(l) || "—" : "Vacant"}</span>
+                          </td>
+                          <td className="hide-sm">{l ? tenantNames(l) || "—" : <span className="muted">Vacant</span>}</td>
+                          <td data-label="Type">
                             {u.beds !== null ? `${Number(u.beds)} bd` : ""}
                             {u.baths !== null ? ` / ${Number(u.baths)} ba` : ""}
                           </td>
-                          <td className="n">{u.market_rent !== null ? acct(Number(u.market_rent)) : "—"}</td>
-                          <td className="n">{l ? acct(Number(l.rent)) : "—"}</td>
-                          <td>{l ? `${fullDate(l.start_date)} – ${fullDate(l.end_date)}` : "—"}</td>
-                          <td className="n">{l ? acct(Number(l.deposit)) : "—"}</td>
-                          <td>
+                          <td className="n" data-label="Market">{u.market_rent !== null ? acct(Number(u.market_rent)) : "—"}</td>
+                          <td className="n" data-label="In place">{l ? acct(Number(l.rent)) : "—"}</td>
+                          <td data-label="Lease term">{l ? `${fullDate(l.start_date)} – ${l.end_date ? fullDate(l.end_date) : "month to month"}` : "—"}</td>
+                          <td className="n" data-label="Deposit">{l ? acct(Number(l.deposit)) : "—"}</td>
+                          <td data-label="Status">
                             {l ? (
                               <LeaseTag status={l.status} />
                             ) : (
@@ -202,11 +205,11 @@ export default function OwnerOverview() {
                     }),
                   ])}
                   <tr className="total">
-                    <td colSpan={3}>Totals — {units.length} units</td>
-                    <td className="n">{acct(market)}</td>
-                    <td className="n">{acct(inPlace)}</td>
+                    <td colSpan={3} className="lead">Totals — {units.length} units</td>
+                    <td className="n" data-label="Market">{acct(market)}</td>
+                    <td className="n" data-label="In place">{acct(inPlace)}</td>
                     <td />
-                    <td className="n">{acct(deposits)}</td>
+                    <td className="n" data-label="Deposits">{acct(deposits)}</td>
                     <td />
                   </tr>
                 </tbody>
